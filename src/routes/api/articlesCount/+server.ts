@@ -1,38 +1,12 @@
+import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { API_ENDPOINT } from '$lib/server/env';
+import { sql } from '$lib/server/db';
+import { parseIgnoredTags } from '../params';
 
-let API_ADDRESS = "localhost";
-let API_PORT = "6969";
-
-export const GET: RequestHandler = async ({ request, url }) => {
-    //     let data = {
-    //     hello: "world"
-    // }
-
-    // return new Response(JSON.stringify(data), {
-    //     headers: {
-    //         "Content-Type": "application/json",
-    //     },
-    // });
-    const ignoredTags = encodeURIComponent(url.searchParams.get("ignoredTags") as string);
-    const urlString = API_ENDPOINT + "/articlesCount?ignoredTags=" + ignoredTags;
-    const response = await fetch(urlString, {
-        method: "GET",
-        // headers: {
-        //     "Content-Type": "application/json",
-        // },
-        // credentials: "include",
-    });
-    
-    if (response.ok) {
-        const data = await response.json();
-        return new Response(JSON.stringify(data), {
-            status: response.status,
-            headers: {
-                "Content-Type": "application/json",
-            },
-        });
-    } else {
-        return new Response("Error occurred", { status: response.status });
-    }
+export const GET: RequestHandler = async ({ url }) => {
+	const ignoredTags = parseIgnoredTags(url.searchParams);
+	const [{ count }] = await sql`
+		select count(*)::int as count from articles where not (category = any(${ignoredTags}::text[]))
+	`;
+	return json(count);
 };
