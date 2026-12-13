@@ -80,9 +80,9 @@ Depends on Phase 2. Uses decision 3.
 Can start right after Phase 0, in parallel with Phases 1 to 3, because the UI only depends on the contract above. Owner: redesign session. Files: `src/routes/**` (not `api/`), `src/lib/components/**`, `tailwind.config.js`, `src/app.css`, `package.json`.
 
 - [x] **4a. Svelte 5 upgrade** (decision 1). Migrate with Svelte's migration tooling. Keep the app working before any other change. Merge this before 4b to 4d.
-- [ ] **4b. Shell**: install `bayquen-brand/svelte` from its local folder. Load `dist/tokens.css` and `dist/fonts.css`. Replace Inter and the shadcn colour variables. Header uses `Mark` and the mono title. `GridBackground` on the page. Remove dark mode (decision 2).
-- [ ] **4c. Feed (Ledger)**: article row as a brand `Card` with `Tag`s and a 120px square thumbnail. Date dividers as `SectionHeader`. Skeleton rows in the same style. Pagination uses a new brand component (see 4e).
-- [ ] **4d. Filters**: desktop sticky left rail (220px, ink right border). Mobile: a "Filters +" button that opens a drawer, a new brand component (see 4e).
+- [x] **4b. Shell**: install `bayquen-brand/svelte` from its local folder. Load `dist/tokens.css` and `dist/fonts.css`. Replace Inter and the shadcn colour variables. Header uses `Mark` and the mono title. `GridBackground` on the page. Remove dark mode (decision 2).
+- [x] **4c. Feed (Ledger)**: article row as a brand `Card` with `Tag`s and a 120px square thumbnail. Date dividers as `SectionHeader`. Skeleton rows in the same style. Pagination uses a new brand component (see 4e).
+- [x] **4d. Filters**: desktop sticky left rail (220px, ink right border). Mobile: a "Filters +" button that opens a drawer, a new brand component (see 4e).
 - [ ] **4e. Brand kit additions** (in `bayquen-brand`, its own branch): `Pagination` and `Drawer` components, each with a README entry, a test, and a `CHANGELOG.md` entry. Minor version bump (0.2.0 to 0.3.0). Never hand-edit `dist/`; run `npm run build`.
 - [ ] **4f. QA**: build and check. axe scan on the home page. Keyboard pass. Reduced-motion and touch fallbacks. Compare against the Phase 0 screenshots and the mockup. Contrast of every new text pair is 4.5:1 or better.
 
