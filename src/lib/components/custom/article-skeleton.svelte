@@ -9,11 +9,11 @@
             </div>
             <!-- footers -->
             <div class="flex gap-2">
-                <div class="h-2 w-20 rounded bg-slate-200"/>
-                <div class="h-2 w-20 rounded bg-slate-200"/>
+                <div class="h-2 w-20 rounded bg-slate-200"></div>
+                <div class="h-2 w-20 rounded bg-slate-200"></div>
             </div>
         </div>
         <!-- image -->
-        <div class="aspect-square rounded min-w-24 h-auto overflow-hidden bg-slate-200"/>
+        <div class="aspect-square rounded min-w-24 h-auto overflow-hidden bg-slate-200"></div>
     </div>
 </div>

@@ -2,10 +2,14 @@
     import { Checkbox } from "$lib/components/shad/ui/checkbox";
     import { Label } from "$lib/components/shad/ui/label";
 
-    export let label:string = "tag";
-    export let checked:boolean = false;
-    export let className:string = "";
-	export { className as class };
+  interface Props {
+    label?: string;
+    checked?: boolean;
+    class?: string;
+  }
+
+  let { label = "tag", checked = $bindable(false), class: className = "" }: Props = $props();
+	
 
 </script>
 
