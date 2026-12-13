@@ -1,29 +1,6 @@
 @import "bayquen-brand/tokens.css";
 @import "bayquen-brand/fonts.css";
 
-/* bayquen-brand@0.3.0 components read these short names, but its tokens.css only defines the --color-*, --font-family-* and --motion-* forms. Remove once the brand package ships the aliases. */
-:root {
-  --paper: var(--color-paper);
-  --surface: var(--color-surface);
-  --wash: var(--color-wash);
-  --ink: var(--color-ink);
-  --text: var(--color-text);
-  --muted: var(--color-muted);
-  --line: var(--color-line);
-  --grid: var(--color-grid);
-  --iris: var(--color-iris);
-  --overlay: var(--color-overlay);
-  --code-string: var(--color-code-string);
-  --on-accent: var(--color-surface);
-  --font-sans: var(--font-family-sans);
-  --font-mono: var(--font-family-mono);
-  --duration-fast: var(--motion-duration-fast);
-  --duration-base: var(--motion-duration-base);
-  --duration-panel: var(--motion-duration-panel);
-  --duration-reveal: var(--motion-duration-reveal);
-  --layout-mark: var(--mark-corner);
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
