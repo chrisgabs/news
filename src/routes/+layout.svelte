@@ -14,7 +14,12 @@
     import { onMount } from "svelte";
     import type { LayoutData } from './$types';
 
-    export let data:LayoutData;
+  interface Props {
+    data: LayoutData;
+    children?: import('svelte').Snippet;
+  }
+
+  let { data, children }: Props = $props();
     let {allCategories} = data;
 
 </script>
@@ -25,10 +30,10 @@
   <div class="container flex justify-between px-2 h-14 max-w-screen-lg items-center">
     <Sheet.Root open={false}>
         <Sheet.Trigger asChild let:builder>
-            <Button builders={[builder]} class="p-2 border-none bg-inherit lg:hidden" variant="outline">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-            </Button>
-        </Sheet.Trigger>
+                <Button builders={[builder]} class="p-2 border-none bg-inherit lg:hidden" variant="outline">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+              </Button>
+            </Sheet.Trigger>
 
         <Sheet.Content side="left" class="flex flex-col justify-between pt-10">
 
@@ -53,4 +58,4 @@
 </nav>
 
 
-<slot />
+{@render children?.()}

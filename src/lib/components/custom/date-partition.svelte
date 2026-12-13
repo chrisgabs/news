@@ -1,6 +1,10 @@
 <script lang="ts">
-    export let dateString:string;
-    export {dateString as date};
+    interface Props {
+        date: string;
+    }
+
+    let { date: dateString }: Props = $props();
+    
 
     let date = new Date(dateString);
 
@@ -14,7 +18,7 @@
 
     console.log(date.getDay(), dayMap[date.getDay()])
 
-    let datePreview = dayMap[date.getDay()] + ", " + monthMap[date.getMonth()] + " " + date.getDate();
+    let datePreview = $state(dayMap[date.getDay()] + ", " + monthMap[date.getMonth()] + " " + date.getDate());
     const dateToday = new Date();
     const dateTodayString = dayMap[dateToday.getDay()] + ", " + monthMap[dateToday.getMonth()] + " " + dateToday.getDate();
     if (dateTodayString == datePreview) {

@@ -1,7 +1,11 @@
 <script lang="ts">
     import { Button } from "bits-ui";
 
-    export let label:string = "";
+    interface Props {
+        label?: string;
+    }
+
+    let { label = "" }: Props = $props();
 </script>
 
 <div class="flex border rounded-full px-2 py-1 gap-1 content-center justify-center align-middle">
