@@ -2,17 +2,30 @@
     import { Tooltip } from "bits-ui";
     import { Trigger } from "../shad/ui/sheet";
 
-    export let title:string = "Title Title Title Title Title Title Title ";
-    export let author:string = "author";
-    export let summary:string = "summary";
-    export let publishedDate:string = "date";
-    export let publisher:string = "publisher";
-    export let url:string = "/"
-    export let image_url:string = "/"
-    export let category: string = "category"
+    interface Props {
+        title?: string;
+        author?: string;
+        summary?: string;
+        publishedDate?: string;
+        publisher?: string;
+        url?: string;
+        image_url?: string;
+        category?: string;
+    }
+
+    let {
+        title = "Title Title Title Title Title Title Title ",
+        author = "author",
+        summary = "summary",
+        publishedDate = "date",
+        publisher = "publisher",
+        url = "/",
+        image_url = "/",
+        category = "category"
+    }: Props = $props();
 
     
-    let imageLoaded = false;
+    let imageLoaded = $state(false);
     let publishedDate_localized = new Date(publishedDate);
     
     let showAuthor = !(author.length >= 11 && author.substring(author.length-11, author.length) == "null_author");
@@ -20,8 +33,8 @@
     let dbDate:Date = new Date(publishedDate);
     let currentDate:Date = new Date();
 
-    let difference = currentDate.getTime() - dbDate.getTime();
-    let timeDifferenceLabel = "Just now";
+    let difference = $state(currentDate.getTime() - dbDate.getTime());
+    let timeDifferenceLabel = $state("Just now");
 
     // Convert the difference from milliseconds to minutes
     const minutesDifference = difference / 1000 / 60;
@@ -81,7 +94,7 @@
                     </span>
                 </div>
                 {#if showAuthor}
-                    <div class="rounded-full w-1 h-1 mt-1 bg-slate-300"/>
+                    <div class="rounded-full w-1 h-1 mt-1 bg-slate-300"></div>
                     <div>
                         <span class="text-xs">
                                 {author}
@@ -92,14 +105,14 @@
         </div>
 
         <figure class="aspect-square max-w-24 min-w-24 rounded-sm h-auto overflow-hidden">
-            <div class="{imageLoaded ? "hidden" : ""} rounded w-24 h-24 overflow-hidden bg-slate-200 animate-pulse"/>
+            <div class="{imageLoaded ? "hidden" : ""} rounded w-24 h-24 overflow-hidden bg-slate-200 animate-pulse"></div>
             <a href={url} target="_blank">
                 <img
                     src={image_url == "" ? "/gradient.webp" : image_url} 
                     alt="gradient" 
                     class="h-full object-cover cursor-pointer"
-                    on:load={() => imageLoaded = true}
-                    on:error={() => console.log("error loading image: " + image_url)}
+                    onload={() => imageLoaded = true}
+                    onerror={() => console.log("error loading image: " + image_url)}
                 />
             </a>
         </figure>

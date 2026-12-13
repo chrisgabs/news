@@ -6,18 +6,22 @@
     import { Button } from "$lib/components/shad/ui/button";
     import {ignoredTags} from "$lib/stores/ignoredTags";
 
-    export let allCategories:string[];
+    interface Props {
+        allCategories: string[];
+    }
 
-    let editTagsOpen:boolean = false;
-    let allIgnoredTagsSelected:boolean = false;
+    let { allCategories }: Props = $props();
+
+    let editTagsOpen:boolean = $state(false);
+    let allIgnoredTagsSelected:boolean = $state(false);
 
     
-    let ignoredTagValues:string[] = [];
+    let ignoredTagValues:string[] = $state([]);
     ignoredTags.subscribe((values) => {
         ignoredTagValues = values;
     })
     
-    let filterMapping:{[key: string]: boolean} = {};
+    let filterMapping:{[key: string]: boolean} = $state({});
     allCategories.forEach((e:string) => {
         filterMapping[e] = ignoredTagValues.includes(e);
     });
