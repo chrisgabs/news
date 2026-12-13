@@ -5,8 +5,8 @@ name: Scrape
 
 on:
   schedule:
-    # ONE PLACE TO CHANGE THE FREQUENCY. PLACEHOLDER value, set it to the cadence you want (UTC cron).
-    - cron: '0 */6 * * *'
+    # ONE PLACE TO CHANGE THE FREQUENCY. Runs daily at 06:00 Manila time (22:00 UTC).
+    - cron: '0 22 * * *'
   workflow_dispatch:
 
 permissions:
