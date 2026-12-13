@@ -37,7 +37,7 @@ The UI depends on these responses. Keep them identical while the back end change
 
 - [ ] Confirm `npm run build` and `npm run check` pass on `main`.
 - [ ] Skip the before-screenshots: the current site cannot show live data. The Ledger mockup (`docs/design/ledger-mockup.html`) is the visual target.
-- [ ] Fly.io is down, so there is no live JSON to record. Write contract fixtures for the three endpoints from the Go source (`news-api/internal/server/server.go`) and a small seed dataset (`tests/fixtures/api/`). These are the reference for Phase 1.
+- [x] Fly.io is down, so there is no live JSON to record. Write contract fixtures for the three endpoints from the Go source (`news-api/internal/server/server.go`) and a small seed dataset (`tests/fixtures/api/`). These are the reference for Phase 1.
 - [x] Decisions answered (see Decisions).
 
 ## Phase 1: Database layer and API port (branch `feat/db-port`)
