@@ -9,11 +9,12 @@ export function createSql(url = process.env.DATABASE_URL, options: postgres.Opti
 	return postgres(url, { prepare: false, ...options });
 }
 
-export async function getLatestPublishedDate(sql: Sql): Promise<Date | null> {
-	const [row] = await sql<{ published_date: Date }[]>`
-		select published_date from articles order by published_date desc limit 1
+/** Latest stored published_date per publisher; publishers with no rows are absent. */
+export async function getLatestPublishedDates(sql: Sql): Promise<Map<string, Date>> {
+	const rows = await sql<{ publisher: string; latest: Date }[]>`
+		select publisher, max(published_date) as latest from articles group by publisher
 	`;
-	return row?.published_date ?? null;
+	return new Map(rows.map((r) => [r.publisher, r.latest]));
 }
 
 /** Inserts the articles and the per-publisher counts in one transaction. */
