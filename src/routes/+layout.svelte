@@ -46,6 +46,7 @@
         gap: 10px;
         padding: 10px 16px;
         border-bottom: var(--border-hair) solid var(--ink);
+        background: var(--paper);
     }
     .title {
         margin: 0;
@@ -64,6 +65,7 @@
     }
     @media (max-width: 1199px) {
         .frame {
+            background: transparent;
             border-left: 0;
             border-right: 0;
         }
