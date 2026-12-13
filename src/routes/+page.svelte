@@ -89,7 +89,7 @@
 
     <main>
         <div class="mobilebar">
-            <button type="button" class="open" aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="filters-drawer" onclick={() => (drawerOpen = true)}>Filters +</button>
+            <button type="button" class="open" aria-haspopup="dialog" aria-expanded={drawerOpen} onclick={() => (drawerOpen = true)}>Filters +</button>
             <span class="count">Showing {shown} of {articlesCount}</span>
         </div>
 
