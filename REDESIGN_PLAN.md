@@ -1,6 +1,6 @@
 # Redesign and merge plan: PH Tech News Digest
 
-Status: draft. Phase 0 has not started. Open decisions are listed below and must be answered before the phase that depends on them.
+Status: decisions answered; Phase 0 is next. Decisions are recorded below.
 
 ## Goal
 
@@ -14,7 +14,8 @@ Rules for every phase: `npm run build` and `npm run check` pass before each comm
 ## Current state
 
 - **news** (this repo): SvelteKit 2, Svelte 4, Tailwind 3, shadcn-style UI, dark mode. Its `/api/*` routes forward to the Go API through `API_ENDPOINT` in `src/lib/server/env.ts`.
-- **news-api** (Go, Fly.io, region hkg): serves `/articles`, `/articlesCount` and `/metadata` from Postgres. Schema is in `res/news.sql`. Its SQL is built with `fmt.Sprintf` from query-string values, which allows SQL injection (Phase 1 fixes this).
+- **news-api** (Go, Fly.io, region hkg): serves `/articles`, `/articlesCount` and `/metadata` from Postgres. Its SQL is built with `fmt.Sprintf` from query-string values, which allows SQL injection (Phase 1 fixes this).
+- **Schema is not reliable.** `res/news.sql` and `res/news_0304.sql` are stale dumps. Both describe `articles` without `category` or `image_url`, and both use an `article_category_map` table that the code never reads. The live code (`news-api` queries and the scraper's insert) reads and writes `articles.category` and `articles.image_url`, and the scraper writes `articles_metrics`, which neither dump contains. The Supabase tables do not exist in production yet, so Phase 1 creates the schema from the code, not from the dumps.
 - **news-scraper** (Python, run by hand, not deployed): reads the NoypiGeeks, GMA and Inquirer feeds and writes to `articles` and `articles_metrics`.
 
 ## Contract to keep
@@ -25,24 +26,25 @@ The UI depends on these responses. Keep them identical while the back end change
 - `GET /api/articlesCount?ignoredTags` returns a number.
 - `GET /api/metadata` returns the category list. Confirm its exact shape in `news-api/internal/server/server.go` during Phase 0.
 
-## Open decisions
+## Decisions (answered)
 
-1. **Svelte 5 upgrade** for the brand components (recommended: yes). Blocks Phase 4a.
-2. **Drop dark mode** as on the `me` site (recommended: yes). Used in Phase 4b.
-3. **Scrape schedule**: GitHub Actions hourly (recommended) or Vercel cron (Hobby plan, daily). Used in Phase 3.
-4. **Supabase schema**: confirm the live Supabase tables match `res/news.sql`, and the connection string to use. Needed in Phase 1.
+1. **Svelte 5 upgrade**: yes. Phase 4a.
+2. **Drop dark mode** as on the `me` site: yes. Phase 4b.
+3. **Scrape schedule**: GitHub Actions, with the frequency configurable and not assumed to be hourly. GitHub's `schedule` trigger only reads a literal cron string from the workflow file, so the cron is set in one line at the top of the workflow, documented as the single place to change it. The workflow also has `workflow_dispatch`, so a run can be started by hand at any time. Phase 3.
+4. **Supabase**: the tables do not exist in production. Phase 1 creates them with a migration written from the code (see Phase 1). The dumps are not the reference.
 
 ## Phase 0: Baseline (branch `redesign/blueprint`)
 
 - [ ] Confirm `npm run build` and `npm run check` pass on `main`.
 - [ ] Capture screenshots of the current site at 390px and 1280px, for comparison.
 - [ ] Record the live JSON for each of the three endpoints from Fly.io, as golden fixtures for Phase 1 (`tests/fixtures/`).
-- [ ] Answer open decisions 1 to 4.
+- [x] Decisions answered (see Decisions).
 
 ## Phase 1: Database layer and API port (branch `feat/db-port`)
 
 Owner: back-end session. Files: `src/lib/server/db.ts`, `src/routes/api/**`, `src/lib/server/env.ts`.
 
+- [ ] Add a migration at `supabase/migrations/0001_init.sql`, written from the code: `articles` (id, title, author, publisher, summary, url, published_date, scraped_date, category, image_url), `articles_metrics` (publisher, articles_quantity, and a run timestamp), plus indexes on `published_date desc` and `category`. Check what `/metadata` reads (the categories query) and create only the tables it needs. Apply it to a Supabase development branch first.
 - [ ] Add the `postgres` package (postgres.js). Connect through `DATABASE_URL`, using Supabase's pooled (transaction mode) string, with `prepare: false`.
 - [ ] Replace the three `/api` proxy routes with direct queries. Keep the same JSON (contract above).
 - [ ] Parameterize every query. Replace the string-joined `ignoredTags` list with an array parameter (`NOT (category = ANY($1))`). Parse `offset` and `limit` as integers and clamp `limit`.
@@ -69,8 +71,8 @@ Done when: the TypeScript output matches the Python output for the same fixtures
 
 Depends on Phase 2. Uses decision 3.
 
-- [ ] Option A (recommended): a GitHub Actions workflow on an hourly cron that runs `npm run scrape`, with `DATABASE_URL` as a repository secret.
-- [ ] Option B: a Vercel cron that calls `/api/cron/scrape`, protected by `CRON_SECRET`. Daily only on the Hobby plan.
+- [ ] A GitHub Actions workflow at `.github/workflows/scrape.yml` that runs `npm run scrape`, with `DATABASE_URL` as a repository secret. The cron is one line at the top of the file, with a comment saying it is the one place to change the frequency. Ship it with a placeholder schedule the owner sets, not an assumed hourly one.
+- [ ] `workflow_dispatch` enabled, so a manual run works at any time.
 - [ ] A manual run and a scheduled run both insert articles and record metrics.
 
 ## Phase 4: Redesign (branch `redesign/blueprint`)
