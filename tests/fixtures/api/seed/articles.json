@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Senate passes budget bill",
+    "author": "Ana Reyes",
+    "publisher": "GMA",
+    "summary": "The chamber approved the bill after a late session.",
+    "url": "https://example.com/gma/senate-passes-budget-bill",
+    "published_date": "2026-12-12T09:00:00Z",
+    "category": "Politics",
+    "image_url": "https://example.com/img/budget.jpg"
+  },
+  {
+    "title": "Local team wins final",
+    "author": "Ben Cruz",
+    "publisher": "Inquirer",
+    "summary": "A last-minute goal decided the championship.",
+    "url": "https://example.com/inquirer/local-team-wins-final",
+    "published_date": "2026-12-11T18:30:00Z",
+    "category": "Sports",
+    "image_url": null
+  },
+  {
+    "title": "New phone chip announced",
+    "author": "Carla Santos",
+    "publisher": "NoypiGeeks",
+    "summary": null,
+    "url": "https://example.com/noypigeeks/new-phone-chip",
+    "published_date": "2026-12-10T08:15:00Z",
+    "category": "Tech",
+    "image_url": "https://example.com/img/chip.jpg"
+  },
+  {
+    "title": "Actor reveals new film",
+    "author": "Dan Lim",
+    "publisher": "GMA",
+    "summary": "The star says it's the most personal role yet.",
+    "url": "https://example.com/gma/actor-reveals-new-film",
+    "published_date": "2026-12-09T20:00:00Z",
+    "category": "Showbiz",
+    "image_url": "https://example.com/img/film.jpg"
+  },
+  {
+    "title": "Typhoon warning issued",
+    "author": "Eva Tan",
+    "publisher": "Inquirer",
+    "summary": "<b>Signal No. 2</b> is up for three provinces & more.",
+    "url": "https://example.com/inquirer/typhoon-warning-issued",
+    "published_date": "2026-12-08T06:00:00Z",
+    "category": "Politics",
+    "image_url": null
+  },
+  {
+    "title": "Startup raises seed round",
+    "author": "Felix Ong",
+    "publisher": "NoypiGeeks",
+    "summary": "The round was led by a regional fund.",
+    "url": "https://example.com/noypigeeks/startup-raises-seed-round",
+    "published_date": "2026-12-07T12:00:00Z",
+    "category": "Tech",
+    "image_url": null
+  },
+  {
+    "title": "Basketball league schedule",
+    "author": "Gia Lopez",
+    "publisher": "GMA",
+    "summary": "The new season starts in January.",
+    "url": "https://example.com/gma/basketball-league-schedule",
+    "published_date": "2026-12-06T10:00:00Z",
+    "category": "Sports",
+    "image_url": "https://example.com/img/league.jpg"
+  },
+  {
+    "title": "Story stored with an empty category",
+    "author": "Hugo Ramos",
+    "publisher": "Inquirer",
+    "summary": "Category is the empty string, not NULL.",
+    "url": "https://example.com/inquirer/empty-category",
+    "published_date": "2026-12-05T10:00:00Z",
+    "category": "",
+    "image_url": null
+  },
+  {
+    "title": "Story stored with no category",
+    "author": "Ivy Mendoza",
+    "publisher": "GMA",
+    "summary": null,
+    "url": "https://example.com/gma/no-category",
+    "published_date": "2026-12-04T10:00:00Z",
+    "category": null,
+    "image_url": null
+  }
+]

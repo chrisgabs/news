@@ -1,117 +1,144 @@
 <script lang="ts">
-    import { Tooltip } from "bits-ui";
-    import { Trigger } from "../shad/ui/sheet";
+    import { Card, Tag } from "bayquen-brand";
 
-    export let title:string = "Title Title Title Title Title Title Title ";
-    export let author:string = "author";
-    export let summary:string = "summary";
-    export let publishedDate:string = "date";
-    export let publisher:string = "publisher";
-    export let url:string = "/"
-    export let image_url:string = "/"
-    export let category: string = "category"
-
-    
-    let imageLoaded = false;
-    let publishedDate_localized = new Date(publishedDate);
-    
-    let showAuthor = !(author.length >= 11 && author.substring(author.length-11, author.length) == "null_author");
-    
-    let dbDate:Date = new Date(publishedDate);
-    let currentDate:Date = new Date();
-
-    let difference = currentDate.getTime() - dbDate.getTime();
-    let timeDifferenceLabel = "Just now";
-
-    // Convert the difference from milliseconds to minutes
-    const minutesDifference = difference / 1000 / 60;
-    
-    if (minutesDifference < 2) {
-        difference = minutesDifference;
-    }else if (minutesDifference < 60 ) { // minutes
-        difference = minutesDifference;
-        timeDifferenceLabel = "minutes";
-    }else if((minutesDifference / 60) < 24) { // hours
-        difference = (minutesDifference / 60);
-        timeDifferenceLabel = "hours";
-    }else { // days
-        difference = ((minutesDifference / 60) / 24);
-        timeDifferenceLabel = "days";
+    interface Props {
+        title: string;
+        author?: string;
+        summary?: string;
+        publishedDate: string;
+        publisher?: string;
+        url: string;
+        image_url?: string;
+        category?: string;
     }
 
-    difference = Math.trunc(difference)
-    // remove s (e.g. hours -> hour)
-    if (timeDifferenceLabel !== "Just now" && difference === 1) {
-        timeDifferenceLabel = timeDifferenceLabel.substring(0,timeDifferenceLabel.length-1)
-    }
-    
-    const publisherIconMap:Record<string, string> = {
-        "NoypiGeeks": "https://www.noypigeeks.com/wp-content/uploads/2020/02/NoypiGeeks-Logo-150x150.jpg",
-        "Inquirer Technology": "https://newsinfo.inquirer.net/landing2017/images/favicon2.ico",
-        "GMA News Online / SciTech / Science and Research": "https://images.gmanews.tv/icons/touch-icon-ipad-precomposed.png"
+    let { title, author = "", summary = "", publishedDate, publisher = "", url, image_url = "", category = "" }: Props = $props();
+
+    let imageFailed = $state(false);
+
+    const showAuthor = $derived(author !== "" && !author.endsWith("null_author"));
+
+    function timeAgo(dateString: string): string {
+        const minutes = (Date.now() - new Date(dateString).getTime()) / 1000 / 60;
+        if (minutes < 2) return "Just now";
+        let value = minutes;
+        let unit = "minute";
+        if (minutes >= 60 * 24) {
+            value = minutes / 60 / 24;
+            unit = "day";
+        } else if (minutes >= 60) {
+            value = minutes / 60;
+            unit = "hour";
+        }
+        value = Math.trunc(value);
+        return `${value} ${unit}${value === 1 ? "" : "s"} ago`;
     }
 
+    const meta = $derived([publisher, timeAgo(publishedDate), showAuthor ? author : ""].filter(Boolean).join(" · "));
 </script>
 
-<div class="flex group w-full rounded-md p-2">
-    <div class="flex flex-row w-full gap-4 justify-between items-center">
-
-        <div id="information" class="flex flex-col justify-between min-h-full w-full">
-            <div class="flex flex-col gap-1.5">
-                <div class="flex gap-1 items-center">
-                    <figure class="aspect-square max-w-3 h-auto overflow-hidden bg-white">
-                        <!-- <img src="/gradient.webp" alt="gradient" class="w-full h-full"/> -->
-                        <img src={publisherIconMap[publisher]} alt="gradient" class="w-full h-full"/>
-                    </figure>
-                    <span class="text-xs truncate max-w-52 sm:max-w-full">
-                        {publisher}
-                    </span>
-                </div>
-                <a href="{url}" target="_blank" class="font-semibold text-lg leading-none tracking-wide text-wrap h-full group-hover:underline underline-offset-2 decoration-1">{title}</a>
+<div class="row">
+    <Card>
+        <div class="inner">
+            <div class="text">
+                <div class="meta" title={new Date(publishedDate).toString()}>{meta}</div>
+                <h3><a href={url} target="_blank" rel="noopener noreferrer">{title}</a></h3>
+                {#if summary}<p>{summary}</p>{/if}
+                {#if category}<div class="tags"><Tag>{category}</Tag></div>{/if}
             </div>
-            <div class="flex gap-2 h-fit items-center mt-2 ">
-                <div class="has-tooltip">
-                    <span class="tooltip -mt-6 ml-1 p-1 text-xs bg-white border border-slate-300 shadow-md rounded-sm">{publishedDate_localized}</span>
-                    <span class="text-xs leading-none">
-                        {#if timeDifferenceLabel == "Just now"}
-                            {timeDifferenceLabel}
-                        {:else }
-                            {difference} {timeDifferenceLabel} ago
-                        {/if}
-                    </span>
-                </div>
-                {#if showAuthor}
-                    <div class="rounded-full w-1 h-1 mt-1 bg-slate-300"/>
-                    <div>
-                        <span class="text-xs">
-                                {author}
-                        </span>
-                    </div>
+            <div class="thumb">
+                {#if image_url && !imageFailed}
+                    <img src={image_url} alt="" loading="lazy" onerror={() => (imageFailed = true)} />
                 {/if}
             </div>
         </div>
-
-        <figure class="aspect-square max-w-24 min-w-24 rounded-sm h-auto overflow-hidden">
-            <div class="{imageLoaded ? "hidden" : ""} rounded w-24 h-24 overflow-hidden bg-slate-200 animate-pulse"/>
-            <a href={url} target="_blank">
-                <img
-                    src={image_url == "" ? "/gradient.webp" : image_url} 
-                    alt="gradient" 
-                    class="h-full object-cover cursor-pointer"
-                    on:load={() => imageLoaded = true}
-                    on:error={() => console.log("error loading image: " + image_url)}
-                />
-            </a>
-        </figure>
-    </div>
+    </Card>
 </div>
 
 <style>
-    .tooltip {
-        @apply invisible absolute;
+    .row :global(.body) {
+        padding: 10px 12px;
     }
-
-    .has-tooltip:hover .tooltip {
-        @apply visible z-50;
+    .inner {
+        display: flex;
+        gap: 14px;
+    }
+    .text {
+        flex: 1;
+        min-width: 0;
+    }
+    .meta {
+        font: 400 10px var(--font-mono);
+        color: var(--muted);
+        margin-bottom: 4px;
+    }
+    h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+    h3 a {
+        color: var(--ink);
+        text-decoration: none;
+    }
+    h3 a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 17px;
+        color: var(--text);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .tags {
+        margin-top: 6px;
+    }
+    .tags :global(.bp-tag) {
+        font-size: 11px;
+        padding: 2px 6px;
+    }
+    .thumb {
+        flex: none;
+        width: 64px;
+        height: 64px;
+        box-sizing: border-box;
+        border: var(--border-hair) solid var(--ink);
+        background: var(--wash);
+        overflow: hidden;
+    }
+    .thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (min-width: 761px) {
+        .row :global(.body) {
+            padding: 10px 12px;
+        }
+        .inner {
+            gap: 14px;
+        }
+        h3 {
+            font-size: 16px;
+        }
+        p {
+            font-size: 13px;
+            line-height: 19px;
+        }
+        .thumb {
+            width: 120px;
+            height: 120px;
+        }
     }
 </style>

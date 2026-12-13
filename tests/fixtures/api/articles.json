@@ -1,0 +1,426 @@
+{
+  "route": "/api/articles",
+  "source": "news-api internal/server/server.go, func ping (route /articles)",
+  "cases": [
+    {
+      "id": "articles-basic",
+      "query": "offset=0&limit=3",
+      "status": 200,
+      "golden": true,
+      "note": "First page of non-excluded rows, newest first. Seed rows with NULL or empty category are not returned.",
+      "body": [
+        {
+          "title": "Senate passes budget bill",
+          "author": "Ana Reyes",
+          "publisher": "GMA",
+          "summary": "The chamber approved the bill after a late session.",
+          "url": "https://example.com/gma/senate-passes-budget-bill",
+          "publishedDate": "2026-12-12T09:00:00Z",
+          "category": "Politics",
+          "image_url": "https://example.com/img/budget.jpg"
+        },
+        {
+          "title": "Local team wins final",
+          "author": "Ben Cruz",
+          "publisher": "Inquirer",
+          "summary": "A last-minute goal decided the championship.",
+          "url": "https://example.com/inquirer/local-team-wins-final",
+          "publishedDate": "2026-12-11T18:30:00Z",
+          "category": "Sports",
+          "image_url": ""
+        },
+        {
+          "title": "New phone chip announced",
+          "author": "Carla Santos",
+          "publisher": "NoypiGeeks",
+          "summary": "",
+          "url": "https://example.com/noypigeeks/new-phone-chip",
+          "publishedDate": "2026-12-10T08:15:00Z",
+          "category": "Tech",
+          "image_url": "https://example.com/img/chip.jpg"
+        }
+      ]
+    },
+    {
+      "id": "articles-offset-limit",
+      "query": "offset=3&limit=2",
+      "status": 200,
+      "golden": true,
+      "note": "Offset skips rows in the same order as the first page; the next two rows are returned.",
+      "body": [
+        {
+          "title": "Actor reveals new film",
+          "author": "Dan Lim",
+          "publisher": "GMA",
+          "summary": "The star says it's the most personal role yet.",
+          "url": "https://example.com/gma/actor-reveals-new-film",
+          "publishedDate": "2026-12-09T20:00:00Z",
+          "category": "Showbiz",
+          "image_url": "https://example.com/img/film.jpg"
+        },
+        {
+          "title": "Typhoon warning issued",
+          "author": "Eva Tan",
+          "publisher": "Inquirer",
+          "summary": "<b>Signal No. 2</b> is up for three provinces & more.",
+          "url": "https://example.com/inquirer/typhoon-warning-issued",
+          "publishedDate": "2026-12-08T06:00:00Z",
+          "category": "Politics",
+          "image_url": ""
+        }
+      ]
+    },
+    {
+      "id": "articles-ignored-tags",
+      "query": "offset=0&limit=10&ignoredTags=Sports,Showbiz",
+      "status": 200,
+      "golden": true,
+      "note": "Sports and Showbiz are excluded. The row with category '' is included, because '' is not in the list (see README).",
+      "body": [
+        {
+          "title": "Senate passes budget bill",
+          "author": "Ana Reyes",
+          "publisher": "GMA",
+          "summary": "The chamber approved the bill after a late session.",
+          "url": "https://example.com/gma/senate-passes-budget-bill",
+          "publishedDate": "2026-12-12T09:00:00Z",
+          "category": "Politics",
+          "image_url": "https://example.com/img/budget.jpg"
+        },
+        {
+          "title": "New phone chip announced",
+          "author": "Carla Santos",
+          "publisher": "NoypiGeeks",
+          "summary": "",
+          "url": "https://example.com/noypigeeks/new-phone-chip",
+          "publishedDate": "2026-12-10T08:15:00Z",
+          "category": "Tech",
+          "image_url": "https://example.com/img/chip.jpg"
+        },
+        {
+          "title": "Typhoon warning issued",
+          "author": "Eva Tan",
+          "publisher": "Inquirer",
+          "summary": "<b>Signal No. 2</b> is up for three provinces & more.",
+          "url": "https://example.com/inquirer/typhoon-warning-issued",
+          "publishedDate": "2026-12-08T06:00:00Z",
+          "category": "Politics",
+          "image_url": ""
+        },
+        {
+          "title": "Startup raises seed round",
+          "author": "Felix Ong",
+          "publisher": "NoypiGeeks",
+          "summary": "The round was led by a regional fund.",
+          "url": "https://example.com/noypigeeks/startup-raises-seed-round",
+          "publishedDate": "2026-12-07T12:00:00Z",
+          "category": "Tech",
+          "image_url": ""
+        },
+        {
+          "title": "Story stored with an empty category",
+          "author": "Hugo Ramos",
+          "publisher": "Inquirer",
+          "summary": "Category is the empty string, not NULL.",
+          "url": "https://example.com/inquirer/empty-category",
+          "publishedDate": "2026-12-05T10:00:00Z",
+          "category": "",
+          "image_url": ""
+        }
+      ]
+    },
+    {
+      "id": "articles-ignored-empty",
+      "query": "offset=0&limit=10&ignoredTags=",
+      "status": 200,
+      "golden": true,
+      "note": "An empty ignoredTags excludes the '' category as well (Go puts '' in the list). Rows 8 and 9 are not returned.",
+      "body": [
+        {
+          "title": "Senate passes budget bill",
+          "author": "Ana Reyes",
+          "publisher": "GMA",
+          "summary": "The chamber approved the bill after a late session.",
+          "url": "https://example.com/gma/senate-passes-budget-bill",
+          "publishedDate": "2026-12-12T09:00:00Z",
+          "category": "Politics",
+          "image_url": "https://example.com/img/budget.jpg"
+        },
+        {
+          "title": "Local team wins final",
+          "author": "Ben Cruz",
+          "publisher": "Inquirer",
+          "summary": "A last-minute goal decided the championship.",
+          "url": "https://example.com/inquirer/local-team-wins-final",
+          "publishedDate": "2026-12-11T18:30:00Z",
+          "category": "Sports",
+          "image_url": ""
+        },
+        {
+          "title": "New phone chip announced",
+          "author": "Carla Santos",
+          "publisher": "NoypiGeeks",
+          "summary": "",
+          "url": "https://example.com/noypigeeks/new-phone-chip",
+          "publishedDate": "2026-12-10T08:15:00Z",
+          "category": "Tech",
+          "image_url": "https://example.com/img/chip.jpg"
+        },
+        {
+          "title": "Actor reveals new film",
+          "author": "Dan Lim",
+          "publisher": "GMA",
+          "summary": "The star says it's the most personal role yet.",
+          "url": "https://example.com/gma/actor-reveals-new-film",
+          "publishedDate": "2026-12-09T20:00:00Z",
+          "category": "Showbiz",
+          "image_url": "https://example.com/img/film.jpg"
+        },
+        {
+          "title": "Typhoon warning issued",
+          "author": "Eva Tan",
+          "publisher": "Inquirer",
+          "summary": "<b>Signal No. 2</b> is up for three provinces & more.",
+          "url": "https://example.com/inquirer/typhoon-warning-issued",
+          "publishedDate": "2026-12-08T06:00:00Z",
+          "category": "Politics",
+          "image_url": ""
+        },
+        {
+          "title": "Startup raises seed round",
+          "author": "Felix Ong",
+          "publisher": "NoypiGeeks",
+          "summary": "The round was led by a regional fund.",
+          "url": "https://example.com/noypigeeks/startup-raises-seed-round",
+          "publishedDate": "2026-12-07T12:00:00Z",
+          "category": "Tech",
+          "image_url": ""
+        },
+        {
+          "title": "Basketball league schedule",
+          "author": "Gia Lopez",
+          "publisher": "GMA",
+          "summary": "The new season starts in January.",
+          "url": "https://example.com/gma/basketball-league-schedule",
+          "publishedDate": "2026-12-06T10:00:00Z",
+          "category": "Sports",
+          "image_url": "https://example.com/img/league.jpg"
+        }
+      ]
+    },
+    {
+      "id": "articles-ignored-trailing-comma",
+      "query": "offset=0&limit=10&ignoredTags=Politics,",
+      "status": 200,
+      "golden": true,
+      "note": "A trailing comma adds an empty tag, so '' is in the list and the '' category row is excluded.",
+      "body": [
+        {
+          "title": "Local team wins final",
+          "author": "Ben Cruz",
+          "publisher": "Inquirer",
+          "summary": "A last-minute goal decided the championship.",
+          "url": "https://example.com/inquirer/local-team-wins-final",
+          "publishedDate": "2026-12-11T18:30:00Z",
+          "category": "Sports",
+          "image_url": ""
+        },
+        {
+          "title": "New phone chip announced",
+          "author": "Carla Santos",
+          "publisher": "NoypiGeeks",
+          "summary": "",
+          "url": "https://example.com/noypigeeks/new-phone-chip",
+          "publishedDate": "2026-12-10T08:15:00Z",
+          "category": "Tech",
+          "image_url": "https://example.com/img/chip.jpg"
+        },
+        {
+          "title": "Actor reveals new film",
+          "author": "Dan Lim",
+          "publisher": "GMA",
+          "summary": "The star says it's the most personal role yet.",
+          "url": "https://example.com/gma/actor-reveals-new-film",
+          "publishedDate": "2026-12-09T20:00:00Z",
+          "category": "Showbiz",
+          "image_url": "https://example.com/img/film.jpg"
+        },
+        {
+          "title": "Startup raises seed round",
+          "author": "Felix Ong",
+          "publisher": "NoypiGeeks",
+          "summary": "The round was led by a regional fund.",
+          "url": "https://example.com/noypigeeks/startup-raises-seed-round",
+          "publishedDate": "2026-12-07T12:00:00Z",
+          "category": "Tech",
+          "image_url": ""
+        },
+        {
+          "title": "Basketball league schedule",
+          "author": "Gia Lopez",
+          "publisher": "GMA",
+          "summary": "The new season starts in January.",
+          "url": "https://example.com/gma/basketball-league-schedule",
+          "publishedDate": "2026-12-06T10:00:00Z",
+          "category": "Sports",
+          "image_url": "https://example.com/img/league.jpg"
+        }
+      ]
+    },
+    {
+      "id": "articles-ignored-trimmed",
+      "query": "offset=0&limit=10&ignoredTags=%20Politics%20,%20Tech%20",
+      "status": 200,
+      "golden": true,
+      "note": "Spaces around each tag are trimmed before matching. The '' category row is included.",
+      "body": [
+        {
+          "title": "Local team wins final",
+          "author": "Ben Cruz",
+          "publisher": "Inquirer",
+          "summary": "A last-minute goal decided the championship.",
+          "url": "https://example.com/inquirer/local-team-wins-final",
+          "publishedDate": "2026-12-11T18:30:00Z",
+          "category": "Sports",
+          "image_url": ""
+        },
+        {
+          "title": "Actor reveals new film",
+          "author": "Dan Lim",
+          "publisher": "GMA",
+          "summary": "The star says it's the most personal role yet.",
+          "url": "https://example.com/gma/actor-reveals-new-film",
+          "publishedDate": "2026-12-09T20:00:00Z",
+          "category": "Showbiz",
+          "image_url": "https://example.com/img/film.jpg"
+        },
+        {
+          "title": "Basketball league schedule",
+          "author": "Gia Lopez",
+          "publisher": "GMA",
+          "summary": "The new season starts in January.",
+          "url": "https://example.com/gma/basketball-league-schedule",
+          "publishedDate": "2026-12-06T10:00:00Z",
+          "category": "Sports",
+          "image_url": "https://example.com/img/league.jpg"
+        },
+        {
+          "title": "Story stored with an empty category",
+          "author": "Hugo Ramos",
+          "publisher": "Inquirer",
+          "summary": "Category is the empty string, not NULL.",
+          "url": "https://example.com/inquirer/empty-category",
+          "publishedDate": "2026-12-05T10:00:00Z",
+          "category": "",
+          "image_url": ""
+        }
+      ]
+    },
+    {
+      "id": "articles-sql-literal",
+      "query": "offset=0&limit=10&ignoredTags=Sports'%20OR%20'1'%3D'1",
+      "status": 200,
+      "golden": true,
+      "note": "The whole value is one literal tag. It matches no category, so every non-NULL row is returned, including the '' row. Phase 1 must return this.",
+      "goBehaviour": "Current Go code pastes the value into SQL, which is a query error, so the body is empty with status 200. This is the injection defect Phase 1 fixes.",
+      "body": [
+        {
+          "title": "Senate passes budget bill",
+          "author": "Ana Reyes",
+          "publisher": "GMA",
+          "summary": "The chamber approved the bill after a late session.",
+          "url": "https://example.com/gma/senate-passes-budget-bill",
+          "publishedDate": "2026-12-12T09:00:00Z",
+          "category": "Politics",
+          "image_url": "https://example.com/img/budget.jpg"
+        },
+        {
+          "title": "Local team wins final",
+          "author": "Ben Cruz",
+          "publisher": "Inquirer",
+          "summary": "A last-minute goal decided the championship.",
+          "url": "https://example.com/inquirer/local-team-wins-final",
+          "publishedDate": "2026-12-11T18:30:00Z",
+          "category": "Sports",
+          "image_url": ""
+        },
+        {
+          "title": "New phone chip announced",
+          "author": "Carla Santos",
+          "publisher": "NoypiGeeks",
+          "summary": "",
+          "url": "https://example.com/noypigeeks/new-phone-chip",
+          "publishedDate": "2026-12-10T08:15:00Z",
+          "category": "Tech",
+          "image_url": "https://example.com/img/chip.jpg"
+        },
+        {
+          "title": "Actor reveals new film",
+          "author": "Dan Lim",
+          "publisher": "GMA",
+          "summary": "The star says it's the most personal role yet.",
+          "url": "https://example.com/gma/actor-reveals-new-film",
+          "publishedDate": "2026-12-09T20:00:00Z",
+          "category": "Showbiz",
+          "image_url": "https://example.com/img/film.jpg"
+        },
+        {
+          "title": "Typhoon warning issued",
+          "author": "Eva Tan",
+          "publisher": "Inquirer",
+          "summary": "<b>Signal No. 2</b> is up for three provinces & more.",
+          "url": "https://example.com/inquirer/typhoon-warning-issued",
+          "publishedDate": "2026-12-08T06:00:00Z",
+          "category": "Politics",
+          "image_url": ""
+        },
+        {
+          "title": "Startup raises seed round",
+          "author": "Felix Ong",
+          "publisher": "NoypiGeeks",
+          "summary": "The round was led by a regional fund.",
+          "url": "https://example.com/noypigeeks/startup-raises-seed-round",
+          "publishedDate": "2026-12-07T12:00:00Z",
+          "category": "Tech",
+          "image_url": ""
+        },
+        {
+          "title": "Basketball league schedule",
+          "author": "Gia Lopez",
+          "publisher": "GMA",
+          "summary": "The new season starts in January.",
+          "url": "https://example.com/gma/basketball-league-schedule",
+          "publishedDate": "2026-12-06T10:00:00Z",
+          "category": "Sports",
+          "image_url": "https://example.com/img/league.jpg"
+        },
+        {
+          "title": "Story stored with an empty category",
+          "author": "Hugo Ramos",
+          "publisher": "Inquirer",
+          "summary": "Category is the empty string, not NULL.",
+          "url": "https://example.com/inquirer/empty-category",
+          "publishedDate": "2026-12-05T10:00:00Z",
+          "category": "",
+          "image_url": ""
+        }
+      ]
+    },
+    {
+      "id": "articles-past-end",
+      "query": "offset=100&limit=5",
+      "status": 200,
+      "golden": true,
+      "note": "No rows: Go's nil slice marshals to JSON null, not []. Phase 1 must decide whether to keep null (see README).",
+      "body": null
+    },
+    {
+      "id": "articles-limit-zero",
+      "query": "offset=0&limit=0",
+      "status": 200,
+      "golden": true,
+      "note": "limit=0 returns no rows, so the body is null, same as past-end.",
+      "body": null
+    }
+  ]
+}

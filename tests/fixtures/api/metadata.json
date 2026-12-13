@@ -1,0 +1,17 @@
+{
+  "route": "/api/metadata",
+  "source": "news-api internal/server/server.go, func metaData (route /metadata)",
+  "cases": [
+    {
+      "id": "metadata-default",
+      "query": "",
+      "status": 200,
+      "golden": true,
+      "note": "articlesCount counts every row, including NULL and '' categories (9). allCategories is the distinct non-NULL categories in SQL order, so '' appears (see README).",
+      "body": {
+        "allCategories": ["", "Politics", "Showbiz", "Sports", "Tech"],
+        "articlesCount": 9
+      }
+    }
+  ]
+}
