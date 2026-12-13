@@ -90,9 +90,11 @@ Done when: the home page matches the Ledger mockup at 390px, 768px and 1280px, a
 
 ## Phase 5: Cleanup (branch `chore/cleanup`)
 
-- [ ] Remove the Go service's Fly.io configuration (`fly.toml`, `Dockerfile`) and, with the user's approval, delete the Fly.io app.
-- [ ] Archive the `news-api` and `news-scraper` repos (local archive only; no remote changes).
-- [ ] Update `README.md` and `CLAUDE.md` for the single-repo layout: how to run the app, the scraper, and the database connection.
+- [x] Remove the Go service's Fly.io configuration (`fly.toml`, `Dockerfile`): done on the local `news-api` branch `chore/remove-fly` (not pushed).
+- [ ] Delete the Fly.io app itself (needs `flyctl` and the user's account; commands are in the handoff).
+- [x] Archive the `news-api` and `news-scraper` repos: local tar.gz archives in `~/repos/_archive/`. GitHub archiving not done.
+- [x] Remove unused dependencies (`bits-ui`, `mode-watcher`, `lucide-svelte`, `clsx`, `tailwind-merge`, `tailwind-variants`), replace `VITE_API_*` in `.env_template` with `DATABASE_URL`, and set the scrape schedule to daily at 22:00 UTC.
+- [x] Update `README.md` and `CLAUDE.md` for the single-repo layout: how to run the app, the scraper, and the database connection.
 
 ## Dependencies and parallel work
 
