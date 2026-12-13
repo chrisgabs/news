@@ -83,13 +83,13 @@
 <div class="layout">
     <aside class="rail" aria-label="Filters">
         <div class="sticky">
-            <Filters {allCategories} {shown} total={articlesCount} />
+            <Filters {allCategories} {shown} total={articlesCount} idPrefix="rail-filters" />
         </div>
     </aside>
 
     <main>
         <div class="mobilebar">
-            <button type="button" class="open" aria-haspopup="dialog" onclick={() => (drawerOpen = true)}>Filters +</button>
+            <button type="button" class="open" aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="filters-drawer" onclick={() => (drawerOpen = true)}>Filters +</button>
             <span class="count">Showing {shown} of {articlesCount}</span>
         </div>
 
@@ -130,7 +130,9 @@
 </div>
 
 <Drawer bind:open={drawerOpen} side="left" title="Filters">
-    <Filters {allCategories} {shown} total={articlesCount} />
+    <div id="filters-drawer">
+        <Filters {allCategories} {shown} total={articlesCount} idPrefix="drawer-filters" />
+    </div>
 </Drawer>
 
 <style>
