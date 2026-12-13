@@ -26,16 +26,20 @@ function need(v: string | undefined, name: string): string {
 	return v;
 }
 
+function decode(html: string): string {
+	return cheerio.load(html, null, false).text();
+}
+
 function firstImage(html: string): string {
 	return need(cheerio.load(html, null, false)('img').first().attr('src'), 'img src');
 }
 
 export function parseInquirer(e: FeedEntry, publisher: string, scrapedDate: Date, publishedDate: Date): ParsedArticle {
 	return {
-		title: need(e.title, 'title'),
+		title: decode(need(e.title, 'title')),
 		author: need(e.author, 'author'),
 		publisher,
-		summary: need(e.summary, 'summary'),
+		summary: decode(need(e.summary, 'summary')),
 		url: need(e.link, 'link'),
 		publishedDate,
 		scrapedDate,

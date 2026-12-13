@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import gma from './fixtures/scraper/gma-feed.xml?raw';
 import gmaLive from './fixtures/scraper/gma-live-feed.xml?raw';
+import inquirerEntities from './fixtures/scraper/inquirer-entities-feed.xml?raw';
 import inquirer from './fixtures/scraper/inquirer-feed.xml?raw';
 import noypigeeks from './fixtures/scraper/noypigeeks-feed.xml?raw';
 import { normalizeDate, parseFeed } from '../src/lib/scraper/parse';
@@ -8,6 +9,7 @@ import { normalizeDate, parseFeed } from '../src/lib/scraper/parse';
 const feeds: Record<string, string> = {
 	'gma-feed.xml': gma,
 	'inquirer-feed.xml': inquirer,
+	'inquirer-entities-feed.xml': inquirerEntities,
 	'noypigeeks-feed.xml': noypigeeks
 };
 const fx = (n: string) => feeds[n];
@@ -63,6 +65,12 @@ describe('parseFeed', () => {
 			category: 'Technology',
 			imageUrl: 'https://technology.inquirer.net/files/2024/02/dc.jpg'
 		});
+	});
+
+	it('decodes HTML entities in Inquirer title and summary', async () => {
+		const a = await parseFeed(fx('inquirer-entities-feed.xml'), null, scraped);
+		expect(a[0].title).toBe('Globe \u2013 Smart & PLDT');
+		expect(a[0].summary).toBe('Telcos \u2013 and the \u201c5G\u201d rollout\u2026');
 	});
 
 	it('parses GMA with placeholder author and category, raw HTML summary', async () => {
