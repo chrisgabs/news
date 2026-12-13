@@ -1,0 +1,47 @@
+{
+  "route": "/api/articlesCount",
+  "source": "news-api internal/server/server.go, func articlesCount (route /articlesCount)",
+  "cases": [
+    {
+      "id": "count-default",
+      "query": "",
+      "status": 200,
+      "golden": true,
+      "note": "Defaults: no ignoredTags. Counts rows whose category is not NULL and not '' (7 of 9 seed rows).",
+      "body": 7
+    },
+    {
+      "id": "count-empty-ignored",
+      "query": "ignoredTags=",
+      "status": 200,
+      "golden": true,
+      "note": "Same as count-default: an empty ignoredTags adds '' to the excluded list.",
+      "body": 7
+    },
+    {
+      "id": "count-ignored-tags",
+      "query": "ignoredTags=Sports,Showbiz",
+      "status": 200,
+      "golden": true,
+      "note": "Sports and Showbiz excluded. The '' category row is counted.",
+      "body": 5
+    },
+    {
+      "id": "count-ignored-trailing-comma",
+      "query": "ignoredTags=Politics,",
+      "status": 200,
+      "golden": true,
+      "note": "Trailing comma adds '' to the excluded list, so the '' row is not counted.",
+      "body": 5
+    },
+    {
+      "id": "count-sql-literal",
+      "query": "ignoredTags=Sports'%20OR%20'1'%3D'1",
+      "status": 200,
+      "golden": true,
+      "note": "Literal tag that matches nothing, so the '' row is counted too (8, not the default 7). Phase 1 must return this.",
+      "goBehaviour": "Current Go code pastes the value into SQL, which is a query error, so the body is empty with status 200.",
+      "body": 8
+    }
+  ]
+}

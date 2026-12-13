@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>Inquirer Technology</title>
+<link>https://technology.inquirer.net</link>
+<description>Inquirer tech</description>
+<item>
+<title>PH eyes more data centers</title>
+<link>https://technology.inquirer.net/130001/ph-data-centers</link>
+<dc:creator><![CDATA[Inquirer Tech Desk]]></dc:creator>
+<pubDate>Tue, 20 Feb 2024 17:01:18 +0000</pubDate>
+<category><![CDATA[Technology]]></category>
+<category><![CDATA[Data]]></category>
+<description><![CDATA[Government plans to expand data center capacity.]]></description>
+<media:content url="https://technology.inquirer.net/files/2024/02/dc.jpg" medium="image" />
+</item>
+<item>
+<title>Missing media</title>
+<link>https://technology.inquirer.net/130002/no-media</link>
+<dc:creator><![CDATA[Inquirer Tech Desk]]></dc:creator>
+<pubDate>Tue, 20 Feb 2024 10:00:00 +0000</pubDate>
+<category><![CDATA[Technology]]></category>
+<description><![CDATA[No media element.]]></description>
+</item>
+<item>
+<title>Older inquirer story</title>
+<link>https://technology.inquirer.net/130000/older</link>
+<dc:creator><![CDATA[Jane Roe]]></dc:creator>
+<pubDate>Mon, 19 Feb 2024 03:00:00 +0000</pubDate>
+<category><![CDATA[Gadgets]]></category>
+<description><![CDATA[Older.]]></description>
+<media:content url="https://technology.inquirer.net/files/2024/02/old.jpg" medium="image" />
+</item>
+</channel>
+</rss>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>NoypiGeeks</title>
+<link>https://www.noypigeeks.com</link>
+<description>Philippine tech blog</description>
+<item>
+<title>Globe launches new fiber plan</title>
+<link>https://www.noypigeeks.com/telecom/globe-fiber-plan/</link>
+<dc:creator><![CDATA[Juan Dela Cruz]]></dc:creator>
+<pubDate>Tue, 20 Feb 2024 17:01:18 +0000</pubDate>
+<category><![CDATA[Telecom]]></category>
+<category><![CDATA[Internet]]></category>
+<description><![CDATA[<p><img src="https://www.noypigeeks.com/wp-content/uploads/globe.jpg" alt="" />Globe has a new plan &amp; it is fast.</p>]]></description>
+<content:encoded><![CDATA[<p>Full body ignored.</p>]]></content:encoded>
+</item>
+<item>
+<title>Item without image</title>
+<link>https://www.noypigeeks.com/gadgets/no-image/</link>
+<dc:creator><![CDATA[Maria Clara]]></dc:creator>
+<pubDate>Tue, 20 Feb 2024 12:00:00 +0000</pubDate>
+<category><![CDATA[Gadgets]]></category>
+<description><![CDATA[<p>No picture here.</p>]]></description>
+</item>
+<item>
+<title>Older gadget review</title>
+<link>https://www.noypigeeks.com/gadgets/older/</link>
+<dc:creator><![CDATA[Juan Dela Cruz]]></dc:creator>
+<pubDate>Mon, 19 Feb 2024 08:30:00 +0000</pubDate>
+<category><![CDATA[Gadgets]]></category>
+<description><![CDATA[<p><img src="https://www.noypigeeks.com/wp-content/uploads/older.jpg" />Older.</p>]]></description>
+</item>
+</channel>
+</rss>
