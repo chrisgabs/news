@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import gma from './fixtures/scraper/gma-feed.xml?raw';
 import inquirer from './fixtures/scraper/inquirer-feed.xml?raw';
 import noypigeeks from './fixtures/scraper/noypigeeks-feed.xml?raw';
-import { createSql, getLatestPublishedDate, insertRun } from '../src/lib/scraper/db';
+import { createSql, getLatestPublishedDates, insertRun } from '../src/lib/scraper/db';
 import { runScrape } from '../src/lib/scraper/run';
 
 const url = process.env.DATABASE_URL_DEV;
@@ -28,7 +28,7 @@ describe.skipIf(!url)('scraper db (throwaway schema on the dev database)', () =>
 	});
 
 	it('inserts sorted articles and per-source metrics on an empty table', async () => {
-		expect(await getLatestPublishedDate(sql)).toBeNull();
+		expect((await getLatestPublishedDates(sql)).size).toBe(0);
 		const { articles, metrics } = await runScrape(sql, sources, fetchFeed);
 		expect(articles.length).toBeGreaterThan(0);
 
@@ -42,7 +42,7 @@ describe.skipIf(!url)('scraper db (throwaway schema on the dev database)', () =>
 		expect(metrics.reduce((n, x) => n + x.quantity, 0)).toBe(articles.length);
 	});
 
-	it('skips articles not newer than the latest stored date on a second run', async () => {
+	it('skips articles not newer than the publisher latest stored date on a second run', async () => {
 		const before = await sql`select count(*)::int as n from articles`;
 		const { articles } = await runScrape(sql, sources, fetchFeed);
 		expect(articles).toHaveLength(0);
@@ -50,6 +50,31 @@ describe.skipIf(!url)('scraper db (throwaway schema on the dev database)', () =>
 		expect(after[0].n).toBe(before[0].n);
 		const m = await sql`select count(*)::int as n from articles_metrics`;
 		expect(m[0].n).toBe(6);
+	});
+
+	it("does not skip a slow publisher's older items because another publisher has newer rows", async () => {
+		const other = { title: 't', author: 'a', publisher: 'Other Publisher', summary: 's', url: 'u-other', publishedDate: new Date('2099-01-01T00:00:00Z'), scrapedDate: new Date(), category: 'c', imageUrl: 'i' };
+		await admin.unsafe(`create schema ${schema}_b`);
+		const sqlB = createSql(url, { connection: { search_path: `${schema}_b` }, max: 1 });
+		try {
+			await sqlB.unsafe(migration);
+			await insertRun(sqlB, [other], []);
+			const cutoffs = await getLatestPublishedDates(sqlB);
+			expect(cutoffs.get('Other Publisher')).toEqual(other.publishedDate);
+			expect(cutoffs.has('NoypiGeeks')).toBe(false);
+
+			const { articles, metrics } = await runScrape(sqlB, sources, fetchFeed);
+			expect(articles.length).toBeGreaterThan(0);
+			expect(metrics.map((m) => m.publisher)).toEqual(sources);
+			expect(metrics.every((m) => m.quantity > 0)).toBe(true);
+			const [{ n }] = await sqlB`select count(*)::int as n from articles where publisher <> 'Other Publisher'`;
+			expect(n).toBe(articles.length);
+
+			expect((await runScrape(sqlB, sources, fetchFeed)).articles).toHaveLength(0);
+		} finally {
+			await sqlB.end();
+			await admin.unsafe(`drop schema if exists ${schema}_b cascade`);
+		}
 	});
 
 	it('rolls everything back when one insert fails', async () => {
