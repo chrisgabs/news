@@ -10,16 +10,20 @@
     import {ignoredTags as ignoredTagsStore} from "$lib/stores/ignoredTags";
     import { onMount } from 'svelte';
     
-    export let data: PageData;
-    let {articlesCount, allCategories} = data;
+  interface Props {
+    data: PageData;
+  }
+
+  let { data }: Props = $props();
+    let {articlesCount, allCategories} = $state(data);
     
-    let idxOfDateBreakpoints:number[] = [];
+    let idxOfDateBreakpoints:number[] = $state([]);
     
-    let ignoredTags:string = "";
-    let articles:any[] = [];
+    let ignoredTags:string = $state("");
+    let articles:any[] = $state([]);
     let perPage = 15;
     let siblingCount = 1;
-    let currentPage = 0;
+    let currentPage = $state(0);
 
     onMount(async () => {
         if (articlesCount) {
@@ -44,22 +48,7 @@
         })
     })
     
-    $: if (currentPage >= 1) {
-        let offset = (currentPage-1)*perPage;
-        articles = [];
-        // TODO: if dev, turn timeout to 200
-        queryArticles(offset, perPage, ignoredTags).then((e) => {
-            setTimeout(() => {
-                // e can be null
-                articles = e;
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            }, 50);
-        });
-    }
 
-    $: if (articles) {
-        idxOfDateBreakpoints = findDateBreakpoints(articles);
-    }
 
     // ------ TODO: put all functions below this comment in lib folder ------
 
@@ -112,6 +101,25 @@
       return indexes
     }
     
+    $effect(() => {
+    if (currentPage >= 1) {
+          let offset = (currentPage-1)*perPage;
+          articles = [];
+          // TODO: if dev, turn timeout to 200
+          queryArticles(offset, perPage, ignoredTags).then((e) => {
+              setTimeout(() => {
+                  // e can be null
+                  articles = e;
+                  window.scrollTo({top: 0, behavior: 'smooth'});
+              }, 50);
+          });
+      }
+  });
+    $effect(() => {
+    if (articles) {
+          idxOfDateBreakpoints = findDateBreakpoints(articles);
+      }
+  });
 </script>
 
 <div id="main-body" class="flex justify-center gap-5 mt-5 mx-4 md:ml-8">
@@ -144,41 +152,43 @@
             {/each}
         {/if}
         {#if articles !== null}
-            <Pagination.Root bind:count={articlesCount} {perPage} {siblingCount} bind:page={currentPage} let:pages let:currentPage class="my-4">
+            <Pagination.Root bind:count={articlesCount} {perPage} {siblingCount} bind:page={currentPage} class="my-4">
+                {#snippet children({ pages, currentPage })}
                 <Pagination.Content>    
-                <Pagination.Item>
-                    <Pagination.PrevButton>
-                    <ChevronLeft class="h-4 w-4" />
-                    <span class="hidden sm:block">Previous</span>
-                    </Pagination.PrevButton>
-                </Pagination.Item>
-                {#each pages as page (page.key)}
-                    {#if page.type === "ellipsis"}
-                    <Pagination.Item>
-                        <Pagination.Ellipsis />
-                    </Pagination.Item>
-                    {:else}
-                    <Pagination.Item>
-                        <Pagination.Link {page} isActive={currentPage == page.value}>
-                        {page.value}
-                        </Pagination.Link>
-                    </Pagination.Item>
-                    {/if}
-                {/each}
-                <Pagination.Item>
-                    <Pagination.NextButton>
-                    <span class="hidden sm:block">Next</span>
-                    <ChevronRight class="h-4 w-4" />
-                    </Pagination.NextButton>
-                </Pagination.Item>
-                </Pagination.Content>
+                  <Pagination.Item>
+                      <Pagination.PrevButton>
+                      <ChevronLeft class="h-4 w-4" />
+                      <span class="hidden sm:block">Previous</span>
+                      </Pagination.PrevButton>
+                  </Pagination.Item>
+                  {#each pages as page (page.key)}
+                      {#if page.type === "ellipsis"}
+                      <Pagination.Item>
+                          <Pagination.Ellipsis />
+                      </Pagination.Item>
+                      {:else}
+                      <Pagination.Item>
+                          <Pagination.Link {page} isActive={currentPage == page.value}>
+                          {page.value}
+                          </Pagination.Link>
+                      </Pagination.Item>
+                      {/if}
+                  {/each}
+                  <Pagination.Item>
+                      <Pagination.NextButton>
+                      <span class="hidden sm:block">Next</span>
+                      <ChevronRight class="h-4 w-4" />
+                      </Pagination.NextButton>
+                  </Pagination.Item>
+                  </Pagination.Content>
+                            {/snippet}
             </Pagination.Root>
         {/if}
     </div>
   
     <div class="hidden lg:flex flex-col min-w-72 p-4">
         <FiltersSection allCategories={allCategories} />
-        <div class="w-full h-px bg-slate-200 mt-6 mb-2"/>
+        <div class="w-full h-px bg-slate-200 mt-6 mb-2"></div>
         <div id="sheet-footer" class="flex flex-col gap-1 w-full">
             <!-- <span class="text-xs">About</span> -->
             <a href="https://github.com/chrisgabs/news" target="_blank" class="text-xs">Github</a>
