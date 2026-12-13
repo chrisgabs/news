@@ -59,11 +59,11 @@ Done when: all three routes return the same JSON as the fixtures, and no SQL is 
 
 Owner: scraper session. Files: `src/lib/scraper/**`, `scripts/scrape.ts`. Depends on the `db.ts` helper from Phase 1 (merge it first).
 
-- [ ] Port `main.py`, `parser.py`, `news_parser.py` (parseGMA, parseInquirer, parseNoypiGeeks) and `normalization.py`. Use `rss-parser` for the feeds and `cheerio` for article pages.
-- [ ] Keep the behavior: skip articles older than the latest stored date, sort by date, insert, record per-publisher counts.
-- [ ] Write inserts in one transaction.
-- [ ] Tests: fixture feeds and HTML from each publisher. Run against a Supabase development branch, never production.
-- [ ] Run the Python and TypeScript scrapers on the same fixtures and compare the rows they produce.
+- [x] Port `main.py`, `parser.py`, `news_parser.py` (parseGMA, parseInquirer, parseNoypiGeeks) and `normalization.py`. Use `rss-parser` for the feeds and `cheerio` for article pages.
+- [x] Keep the behavior: skip articles older than the latest stored date, sort by date, insert, record per-publisher counts.
+- [x] Write inserts in one transaction.
+- [x] Tests: fixture feeds and HTML from each publisher. Run against a Supabase development branch, never production.
+- [x] Run the Python and TypeScript scrapers on the same fixtures and compare the rows they produce.
 
 Done when: the TypeScript output matches the Python output for the same fixtures. Delete the Python scraper only after that.
 
