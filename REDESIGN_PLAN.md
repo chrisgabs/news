@@ -35,7 +35,7 @@ The UI depends on these responses. Keep them identical while the back end change
 
 ## Phase 0: Baseline (branch `redesign/blueprint`)
 
-- [ ] Confirm `npm run build` and `npm run check` pass on `main`.
+- [x] Confirm `npm run build` and `npm run check` pass on `main`.
 - [ ] Skip the before-screenshots: the current site cannot show live data. The Ledger mockup (`docs/design/ledger-mockup.html`) is the visual target.
 - [x] Fly.io is down, so there is no live JSON to record. Write contract fixtures for the three endpoints from the Go source (`news-api/internal/server/server.go`) and a small seed dataset (`tests/fixtures/api/`). These are the reference for Phase 1.
 - [x] Decisions answered (see Decisions).
@@ -71,8 +71,8 @@ Done when: the TypeScript output matches the Python output for the same fixtures
 
 Depends on Phase 2. Uses decision 3.
 
-- [ ] A GitHub Actions workflow at `.github/workflows/scrape.yml` that runs `npm run scrape`, with `DATABASE_URL` as a repository secret. The cron is one line at the top of the file, with a comment saying it is the one place to change the frequency. Ship it with a placeholder schedule the owner sets, not an assumed hourly one.
-- [ ] `workflow_dispatch` enabled, so a manual run works at any time.
+- [x] A GitHub Actions workflow at `.github/workflows/scrape.yml` that runs `npm run scrape`, with `DATABASE_URL` as a repository secret. The cron is one line at the top of the file, with a comment saying it is the one place to change the frequency. Ship it with a placeholder schedule the owner sets, not an assumed hourly one.
+- [x] `workflow_dispatch` enabled, so a manual run works at any time.
 - [ ] A manual run and a scheduled run both insert articles and record metrics.
 
 ## Phase 4: Redesign (branch `redesign/blueprint`)
