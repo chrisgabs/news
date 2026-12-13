@@ -28,6 +28,9 @@
 		"vitest": "^2.1.9"
 	},
 	"type": "module",
+	"engines": {
+		"node": "22.x"
+	},
 	"dependencies": {
 		"@vercel/analytics": "^1.2.2",
 		"bayquen-brand": "git+https://github.com/chrisgabs/brand.git#feat/brand-pagination-drawer",
