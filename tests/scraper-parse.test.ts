@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import gma from './fixtures/scraper/gma-feed.xml?raw';
+import gmaLive from './fixtures/scraper/gma-live-feed.xml?raw';
 import inquirer from './fixtures/scraper/inquirer-feed.xml?raw';
 import noypigeeks from './fixtures/scraper/noypigeeks-feed.xml?raw';
 import { normalizeDate, parseFeed } from '../src/lib/scraper/parse';
@@ -74,6 +75,13 @@ describe('parseFeed', () => {
 			summary: '<img src="https://images.gmanetwork.com/taal.jpg" width="100" />Researchers measure volcanic gases.',
 			imageUrl: 'https://images.gmanetwork.com/taal.jpg'
 		});
+	});
+
+	it('trims the padded channel title of the live GMA feed so entries are not dropped', async () => {
+		const a = await parseFeed(gmaLive, null, scraped);
+		expect(a).toHaveLength(3);
+		expect(a[0].publisher).toBe('GMA News Online / SciTech / Science and Research');
+		expect(iso(a[0].publishedDate)).toBe('2026-12-12T16:12:53.000Z');
 	});
 
 	it('returns everything parseable when there is no latest date', async () => {

@@ -52,7 +52,7 @@ export async function parseFeed(
 	scrapedDate: Date = new Date()
 ): Promise<ParsedArticle[]> {
 	const feed = await rss.parseString(xml);
-	const publisher = feed.title ?? '';
+	const publisher = (feed.title ?? '').trim();
 	const articles: ParsedArticle[] = [];
 
 	for (const item of feed.items) {
