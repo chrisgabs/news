@@ -30,7 +30,7 @@
 	"type": "module",
 	"dependencies": {
 		"@vercel/analytics": "^1.2.2",
-		"bayquen-brand": "github:chrisgabs/brand#feat/brand-pagination-drawer",
+		"bayquen-brand": "git+https://github.com/chrisgabs/brand.git#feat/brand-pagination-drawer",
 		"bits-ui": "^0.22.0",
 		"cheerio": "^1.2.0",
 		"clsx": "^2.1.0",
