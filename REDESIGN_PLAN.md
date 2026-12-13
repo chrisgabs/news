@@ -6,7 +6,7 @@ Status: decisions answered; Phase 0 is next. Decisions are recorded below.
 
 1. Make the site look like the Blueprint design (Ledger layout, approved in the web and phone mockup).
 2. Merge the three repos into this one SvelteKit repo, deployed on Vercel.
-3. Retire the Go API on Fly.io. Keep Supabase as the database.
+3. Reimplement the API inside this repo and retire the Go API. Fly.io is already down, so this is a rebuild from the existing code, not a cutover. Keep Supabase as the database.
 4. Port the Python scraper to TypeScript, inside this repo.
 
 Rules for every phase: `npm run build` and `npm run check` pass before each commit. Small commits. No pushes and nothing touches `origin`. Each phase is a local branch merged with `--no-ff`.
@@ -14,7 +14,7 @@ Rules for every phase: `npm run build` and `npm run check` pass before each comm
 ## Current state
 
 - **news** (this repo): SvelteKit 2, Svelte 4, Tailwind 3, shadcn-style UI, dark mode. Its `/api/*` routes forward to the Go API through `API_ENDPOINT` in `src/lib/server/env.ts`.
-- **news-api** (Go, Fly.io, region hkg): serves `/articles`, `/articlesCount` and `/metadata` from Postgres. Its SQL is built with `fmt.Sprintf` from query-string values, which allows SQL injection (Phase 1 fixes this).
+- **news-api** (Go, was on Fly.io, now down): serves `/articles`, `/articlesCount` and `/metadata` from Postgres. Its SQL is built with `fmt.Sprintf` from query-string values, which allows SQL injection (Phase 1 fixes this).
 - **Schema is not reliable.** `res/news.sql` and `res/news_0304.sql` are stale dumps. Both describe `articles` without `category` or `image_url`, and both use an `article_category_map` table that the code never reads. The live code (`news-api` queries and the scraper's insert) reads and writes `articles.category` and `articles.image_url`, and the scraper writes `articles_metrics`, which neither dump contains. The Supabase tables do not exist in production yet, so Phase 1 creates the schema from the code, not from the dumps.
 - **news-scraper** (Python, run by hand, not deployed): reads the NoypiGeeks, GMA and Inquirer feeds and writes to `articles` and `articles_metrics`.
 
@@ -36,8 +36,8 @@ The UI depends on these responses. Keep them identical while the back end change
 ## Phase 0: Baseline (branch `redesign/blueprint`)
 
 - [ ] Confirm `npm run build` and `npm run check` pass on `main`.
-- [ ] Capture screenshots of the current site at 390px and 1280px, for comparison.
-- [ ] Record the live JSON for each of the three endpoints from Fly.io, as golden fixtures for Phase 1 (`tests/fixtures/`).
+- [ ] Skip the before-screenshots: the current site cannot show live data. The Ledger mockup (`docs/design/ledger-mockup.html`) is the visual target.
+- [ ] Fly.io is down, so there is no live JSON to record. Write contract fixtures for the three endpoints from the Go source (`news-api/internal/server/server.go`) and a small seed dataset (`tests/fixtures/api/`). These are the reference for Phase 1.
 - [x] Decisions answered (see Decisions).
 
 ## Phase 1: Database layer and API port (branch `feat/db-port`)
@@ -50,8 +50,8 @@ Owner: back-end session. Files: `src/lib/server/db.ts`, `src/routes/api/**`, `sr
 - [ ] Parameterize every query. Replace the string-joined `ignoredTags` list with an array parameter (`NOT (category = ANY($1))`). Parse `offset` and `limit` as integers and clamp `limit`.
 - [ ] Remove the Go-service proxy code and `API_ENDPOINT`.
 - [ ] Tests: Vitest unit tests for the query-string parsing. Golden tests that compare each route with the Phase 0 fixtures. A test that SQL-looking input is treated as a literal string.
-- [ ] Verify on a Vercel preview deployment against Supabase, then switch production over.
-- [ ] Only after a production check passes: stop Fly.io (`fly apps destroy` is Phase 5, not here).
+- [ ] Verify on a Vercel preview deployment against the Supabase development branch. Production deploys need the user's approval.
+- [ ] Do not redeploy or create anything on Fly.io. Deleting the Fly.io app needs the user's approval (Phase 5).
 
 Done when: all three routes return the same JSON as the fixtures, and no SQL is built by string concatenation (`grep` check).
 
@@ -90,7 +90,7 @@ Done when: the home page matches the Ledger mockup at 390px, 768px and 1280px, a
 
 ## Phase 5: Cleanup (branch `chore/cleanup`)
 
-- [ ] Remove the Go service's Fly.io configuration once Phase 1 has run in production for a few days.
+- [ ] Remove the Go service's Fly.io configuration (`fly.toml`, `Dockerfile`) and, with the user's approval, delete the Fly.io app.
 - [ ] Archive the `news-api` and `news-scraper` repos (local archive only; no remote changes).
 - [ ] Update `README.md` and `CLAUDE.md` for the single-repo layout: how to run the app, the scraper, and the database connection.
 
@@ -121,6 +121,6 @@ Phase 0 ──┬── Phase 1 (db-port) ──── Phase 2 (scraper-ts) ─�
 
 ## Risks
 
-- Phase 1 changes what production serves. Keep Fly.io running until the Vercel routes are checked.
+- Fly.io is down, so nothing can roll back to it. Check the Vercel preview thoroughly before any production deploy.
 - Supabase's pooled connection needs `prepare: false`, or queries fail intermittently.
 - The Python scraper's parsing rules are the spec for Phase 2. Do not change them while porting.
