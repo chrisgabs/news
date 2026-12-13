@@ -1,0 +1,35 @@
+# Scheduled scrape. Setup: add the DATABASE_URL repository secret (Settings → Secrets and variables → Actions),
+# then run the workflow once by hand (Actions → Scrape → Run workflow) to confirm it works.
+
+name: Scrape
+
+on:
+  schedule:
+    # ONE PLACE TO CHANGE THE FREQUENCY. PLACEHOLDER value, set it to the cadence you want (UTC cron).
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run scrape
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
