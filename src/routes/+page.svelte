@@ -1,199 +1,213 @@
 <script lang="ts">
+    import { untrack } from 'svelte';
     import type { PageData } from './$types';
+    import { Drawer, Pagination, SectionHeader } from "bayquen-brand";
     import Article from "$lib/components/custom/article-element.svelte";
     import ArticleSkeleton from "$lib/components/custom/article-skeleton.svelte";
-    import DatePartition from "$lib/components/custom/date-partition.svelte";
-    import FiltersSection from "$lib/components/custom/filters-section/+page.svelte";
-    import * as Pagination from '$lib/components/shad/ui/pagination';
-    import ChevronLeft from "lucide-svelte/icons/chevron-left";
-    import ChevronRight from "lucide-svelte/icons/chevron-right";
-    import {ignoredTags as ignoredTagsStore} from "$lib/stores/ignoredTags";
-    import { onMount } from 'svelte';
-    
-  interface Props {
-    data: PageData;
-  }
+    import Filters from "$lib/components/custom/filters.svelte";
+    import { ignoredTags } from "$lib/stores/ignoredTags";
 
-  let { data }: Props = $props();
-    let {articlesCount, allCategories} = $state(data);
-    
-    let idxOfDateBreakpoints:number[] = $state([]);
-    
-    let ignoredTags:string = $state("");
-    let articles:any[] = $state([]);
-    let perPage = 15;
-    let siblingCount = 1;
-    let currentPage = $state(0);
-
-    onMount(async () => {
-        if (articlesCount) {
-            // trigger articles fetch
-            currentPage = 1;
-        }
-        // TODO: ensure that the tags themselves dont have commas
-        ignoredTagsStore.subscribe((values) => {
-            currentPage = 1;
-            let ignoredTagsString = "";
-            values.forEach((e, i) => {
-                if (i < values.length-1) {
-                    ignoredTagsString += e + ",";
-                }else {
-                    ignoredTagsString += e;
-                }
-            })
-            queryArticlesCount(ignoredTagsString).then((e) => {
-                articlesCount = e;
-            }) 
-            ignoredTags = ignoredTagsString;
-        })
-    })
-    
-
-
-    // ------ TODO: put all functions below this comment in lib folder ------
-
-    async function queryArticles(offset:number, limit:number, ignoredTags:string) {
-        let url = "api/articles?" + "offset=" + offset + "&limit=" + limit + "&ignoredTags=" + ignoredTags;
-        url = encodeURI(url);
-        const response = await fetch(url, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            // credentials: "include",
-        });
-        
-        if (response.ok) {
-            const data = await response.json();
-            // console.log(data);
-            return data;
-        }
+    interface Props {
+        data: PageData;
     }
 
-    async function queryArticlesCount(ignoredTags: string) {
-        let url = "api/articlesCount?ignoredTags=" + ignoredTags;
-        url = encodeURI(url);
-        const response = await fetch(url, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            // credentials: "include",
-        });
-        
-        if (response.ok) {
-            const data = await response.json();
-            return data;
-        }
+    let { data }: Props = $props();
+
+    const allCategories: string[] = untrack(() => data.allCategories ?? []);
+    const perPage = 15;
+
+    let articlesCount: number = $state(untrack(() => data.articlesCount ?? 0));
+    let articles = $state<any[] | null | undefined>(undefined);
+    let currentPage = $state(1);
+    let drawerOpen = $state(false);
+
+    const ignoredTagsString = $derived($ignoredTags.join(","));
+    const pages = $derived(Math.max(1, Math.ceil(articlesCount / perPage)));
+    const shown = $derived(Array.isArray(articles) ? articles.length : 0);
+
+    async function getJson(url: string) {
+        const response = await fetch(encodeURI(url), { headers: { "Content-Type": "application/json" } });
+        if (response.ok) return response.json();
+        return undefined;
     }
 
-    function findDateBreakpoints(articles:any[]) : number[] {
-      let indexes:number[] = []
-      let prevDate:null|number = null;
-
-      articles.forEach((article, i) => {
-        const articleDate = new Date(article["publishedDate"]).getDate();
-        if (prevDate === null || prevDate !== articleDate) {
-          indexes.push(i);
-          prevDate = articleDate;
-        }
-      })
-      return indexes
-    }
-    
+    let lastTags: string | undefined;
     $effect(() => {
-    if (currentPage >= 1) {
-          let offset = (currentPage-1)*perPage;
-          articles = [];
-          // TODO: if dev, turn timeout to 200
-          queryArticles(offset, perPage, ignoredTags).then((e) => {
-              setTimeout(() => {
-                  // e can be null
-                  articles = e;
-                  window.scrollTo({top: 0, behavior: 'smooth'});
-              }, 50);
-          });
-      }
-  });
+        const tags = ignoredTagsString;
+        if (lastTags !== undefined && tags !== lastTags) {
+            untrack(() => (currentPage = 1));
+        }
+        lastTags = tags;
+        let stale = false;
+        getJson("api/articlesCount?ignoredTags=" + tags).then((count) => {
+            if (!stale && typeof count === "number") articlesCount = count;
+        });
+        return () => (stale = true);
+    });
+
+    let firstLoad = true;
     $effect(() => {
-    if (articles) {
-          idxOfDateBreakpoints = findDateBreakpoints(articles);
-      }
-  });
+        const offset = (currentPage - 1) * perPage;
+        const tags = ignoredTagsString;
+        let stale = false;
+        articles = undefined;
+        getJson(`api/articles?offset=${offset}&limit=${perPage}&ignoredTags=${tags}`).then((result) => {
+            if (stale) return;
+            articles = result === undefined ? null : result;
+            if (!firstLoad) window.scrollTo({ top: 0, behavior: "smooth" });
+            firstLoad = false;
+        });
+        return () => (stale = true);
+    });
+
+    const monthMap = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const dayMap = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    function dayLabel(date: Date): string {
+        return `${dayMap[date.getDay()]}, ${monthMap[date.getMonth()]} ${date.getDate()}`;
+    }
+
+    const groups = $derived.by(() => {
+        const result: { key: string; label: string; items: any[] }[] = [];
+        const today = dayLabel(new Date());
+        for (const article of Array.isArray(articles) ? articles : []) {
+            const label = dayLabel(new Date(article.publishedDate));
+            const last = result[result.length - 1];
+            if (last && last.key === label) last.items.push(article);
+            else result.push({ key: label, label: label === today ? "Today" : label, items: [article] });
+        }
+        return result;
+    });
 </script>
 
-<div id="main-body" class="flex justify-center gap-5 mt-5 mx-4 md:ml-8">
-    <div id="articles-cointainer" class="flex flex-col gap-4 w-full md:max-w-2xl ">
-        {#if articles === null}
-            <span class="w-full text-2xl text-center mt-10">
-                No articles match given filters :(
-            </span>
-        {:else if articles.length === 0}
-            {#each {length: perPage} as i}
-                <ArticleSkeleton/>
-            {/each}
-        {:else}
-            {#each articles as article, i}
-                {#if idxOfDateBreakpoints.includes(i)}
-                    <DatePartition
-                        date={article["publishedDate"]}
-                    />
-                {/if}
-                    <Article 
-                        author={article["author"]}
-                        title={article["title"]}
-                        publisher={article["publisher"]}
-                        url={article["url"]}
-                        publishedDate={article["publishedDate"]}
-                        summary={article["summary"]}
-                        image_url={article["image_url"]}
-                        category={article["category"]}
-                    />
-            {/each}
-        {/if}
-        {#if articles !== null}
-            <Pagination.Root bind:count={articlesCount} {perPage} {siblingCount} bind:page={currentPage} class="my-4">
-                {#snippet children({ pages, currentPage })}
-                <Pagination.Content>    
-                  <Pagination.Item>
-                      <Pagination.PrevButton>
-                      <ChevronLeft class="h-4 w-4" />
-                      <span class="hidden sm:block">Previous</span>
-                      </Pagination.PrevButton>
-                  </Pagination.Item>
-                  {#each pages as page (page.key)}
-                      {#if page.type === "ellipsis"}
-                      <Pagination.Item>
-                          <Pagination.Ellipsis />
-                      </Pagination.Item>
-                      {:else}
-                      <Pagination.Item>
-                          <Pagination.Link {page} isActive={currentPage == page.value}>
-                          {page.value}
-                          </Pagination.Link>
-                      </Pagination.Item>
-                      {/if}
-                  {/each}
-                  <Pagination.Item>
-                      <Pagination.NextButton>
-                      <span class="hidden sm:block">Next</span>
-                      <ChevronRight class="h-4 w-4" />
-                      </Pagination.NextButton>
-                  </Pagination.Item>
-                  </Pagination.Content>
-                            {/snippet}
-            </Pagination.Root>
-        {/if}
-    </div>
-  
-    <div class="hidden lg:flex flex-col min-w-72 p-4">
-        <FiltersSection allCategories={allCategories} />
-        <div class="w-full h-px bg-slate-200 mt-6 mb-2"></div>
-        <div id="sheet-footer" class="flex flex-col gap-1 w-full">
-            <!-- <span class="text-xs">About</span> -->
-            <a href="https://github.com/chrisgabs/news" target="_blank" class="text-xs">Github</a>
-            <!-- <span class="text-xs">Report an Issue</span> -->
+<div class="layout">
+    <aside class="rail" aria-label="Filters">
+        <div class="sticky">
+            <Filters {allCategories} {shown} total={articlesCount} />
         </div>
-    </div>
+    </aside>
 
+    <main>
+        <div class="mobilebar">
+            <button type="button" class="open" aria-haspopup="dialog" onclick={() => (drawerOpen = true)}>Filters +</button>
+            <span class="count">Showing {shown} of {articlesCount}</span>
+        </div>
+
+        {#if articles === null}
+            <p class="empty">No articles match the given filters.</p>
+        {:else if articles === undefined}
+            <div class="list" aria-busy="true" aria-label="Loading articles">
+                {#each { length: perPage } as _}
+                    <ArticleSkeleton />
+                {/each}
+            </div>
+        {:else}
+            <div class="list">
+                {#each groups as group, i (group.key)}
+                    <SectionHeader number={i + 1} label={group.label} />
+                    {#each group.items as article (article.url)}
+                        <Article
+                            author={article.author}
+                            title={article.title}
+                            publisher={article.publisher}
+                            url={article.url}
+                            publishedDate={article.publishedDate}
+                            summary={article.summary}
+                            image_url={article.image_url}
+                            category={article.category}
+                        />
+                    {/each}
+                {/each}
+            </div>
+        {/if}
+
+        {#if articles !== null}
+            <div class="pager">
+                <Pagination bind:page={currentPage} {pages} label="Articles pagination" />
+            </div>
+        {/if}
+    </main>
 </div>
+
+<Drawer bind:open={drawerOpen} side="left" title="Filters">
+    <Filters {allCategories} {shown} total={articlesCount} />
+</Drawer>
+
+<style>
+    .layout {
+        display: block;
+    }
+    .rail {
+        display: none;
+    }
+    main {
+        min-width: 0;
+        padding: 8px 12px 24px;
+    }
+    .mobilebar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 0 8px;
+        font: 400 11px var(--font-mono);
+        color: var(--muted);
+    }
+    .open {
+        appearance: none;
+        cursor: pointer;
+        border: var(--border-hair) solid var(--ink);
+        background: var(--surface);
+        padding: 6px 10px;
+        font: 400 11px var(--font-mono);
+        color: var(--ink);
+    }
+    .open:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+    }
+    .list :global(.bp-section) {
+        margin: 8px 0;
+        font-size: 11px;
+    }
+    .list > :global(.row) {
+        margin-bottom: 6px;
+    }
+    .empty {
+        margin: 40px 0;
+        text-align: center;
+        font: 400 13px var(--font-mono);
+        color: var(--muted);
+    }
+    .pager {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+    @media (min-width: 761px) {
+        main {
+            padding: 14px 18px 24px;
+        }
+    }
+    @media (min-width: 900px) {
+        .mobilebar {
+            display: none;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+        }
+        .rail {
+            display: block;
+            box-sizing: border-box;
+            border-right: var(--border-hair) solid var(--ink);
+        }
+        .sticky {
+            position: sticky;
+            top: 0;
+            box-sizing: border-box;
+            padding: 16px;
+            max-height: 100vh;
+            overflow: auto;
+        }
+    }
+</style>
