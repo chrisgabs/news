@@ -44,12 +44,12 @@ The UI depends on these responses. Keep them identical while the back end change
 
 Owner: back-end session. Files: `src/lib/server/db.ts`, `src/routes/api/**`, `src/lib/server/env.ts`.
 
-- [ ] Add a migration at `supabase/migrations/0001_init.sql`, written from the code: `articles` (id, title, author, publisher, summary, url, published_date, scraped_date, category, image_url), `articles_metrics` (publisher, articles_quantity, and a run timestamp), plus indexes on `published_date desc` and `category`. Check what `/metadata` reads (the categories query) and create only the tables it needs. Apply it to a Supabase development branch first.
-- [ ] Add the `postgres` package (postgres.js). Connect through `DATABASE_URL`, using Supabase's pooled (transaction mode) string, with `prepare: false`.
-- [ ] Replace the three `/api` proxy routes with direct queries. Keep the same JSON (contract above).
-- [ ] Parameterize every query. Replace the string-joined `ignoredTags` list with an array parameter (`NOT (category = ANY($1))`). Parse `offset` and `limit` as integers and clamp `limit`.
-- [ ] Remove the Go-service proxy code and `API_ENDPOINT`.
-- [ ] Tests: Vitest unit tests for the query-string parsing. Golden tests that compare each route with the Phase 0 fixtures. A test that SQL-looking input is treated as a literal string.
+- [x] Add a migration at `supabase/migrations/0001_init.sql`, written from the code: `articles` (id, title, author, publisher, summary, url, published_date, scraped_date, category, image_url), `articles_metrics` (publisher, articles_quantity, and a run timestamp), plus indexes on `published_date desc` and `category`. Check what `/metadata` reads (the categories query) and create only the tables it needs. Apply it to a Supabase development branch first.
+- [x] Add the `postgres` package (postgres.js). Connect through `DATABASE_URL`, using Supabase's pooled (transaction mode) string, with `prepare: false`.
+- [x] Replace the three `/api` proxy routes with direct queries. Keep the same JSON (contract above).
+- [x] Parameterize every query. Replace the string-joined `ignoredTags` list with an array parameter (`NOT (category = ANY($1))`). Parse `offset` and `limit` as integers and clamp `limit`.
+- [x] Remove the Go-service proxy code and `API_ENDPOINT`.
+- [x] Tests: Vitest unit tests for the query-string parsing. Golden tests that compare each route with the Phase 0 fixtures. A test that SQL-looking input is treated as a literal string.
 - [ ] Verify on a Vercel preview deployment against the Supabase development branch. Production deploys need the user's approval.
 - [ ] Do not redeploy or create anything on Fly.io. Deleting the Fly.io app needs the user's approval (Phase 5).
 
