@@ -15,13 +15,15 @@
     let { children }: Props = $props();
 </script>
 
-<GridBackground class="page">
+<GridBackground>
+    <div class="page">
     <div class="frame">
         <header>
             <Mark size={24} />
-            <span class="title">PH Tech News Digest</span>
+            <h1 class="title">PH Tech News Digest</h1>
         </header>
         {@render children?.()}
+    </div>
     </div>
 </GridBackground>
 
@@ -46,6 +48,7 @@
         border-bottom: var(--border-hair) solid var(--ink);
     }
     .title {
+        margin: 0;
         font: 500 11px var(--font-mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
