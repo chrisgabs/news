@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { cookieString, defaultDesign, parseDesign, readCookie, resolveDesign } from '../src/lib/designs/shared/design';
 
 describe('design', () => {
-	it('defaults to airy', () => {
-		expect(defaultDesign).toBe('airy');
-		expect(resolveDesign(undefined, null, 'nonsense')).toBe('airy');
+	it('defaults to ledger', () => {
+		expect(defaultDesign).toBe('ledger');
+		expect(resolveDesign(undefined, null, 'nonsense')).toBe('ledger');
 	});
 
 	it('accepts only known designs', () => {
