@@ -1,19 +1,18 @@
 import type { LayoutLoad } from './$types';
 
-export const load: LayoutLoad = async ({fetch}) => {
+export const load: LayoutLoad = async ({ fetch, data }) => {
     const response = await fetch("api/metadata", {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
         },
-        // credentials: "include",
     });
-    
+
     if (response.ok) {
-        const data = await response.json();
-        return data
+        return { ...data, ...(await response.json()) };
     } else {
         return {
+            ...data,
             "error": "fetching metadata"
         }
     }
