@@ -107,7 +107,6 @@
                     <SectionHeader number={i + 1} label={group.label} />
                     {#each group.items as article (article.url)}
                         <Article
-                            author={article.author}
                             title={article.title}
                             publisher={article.publisher}
                             url={article.url}

@@ -1,50 +1,57 @@
-<script lang="ts">
-    import { Card } from "bayquen-brand";
-</script>
-
-<div class="row" aria-hidden="true">
-    <Card>
-        <div class="inner">
-            <div class="text">
-                <div class="bar" style="width: 40%; height: 10px"></div>
-                <div class="bar" style="width: 85%; height: 16px"></div>
-                <div class="bar" style="width: 100%; height: 12px"></div>
-                <div class="bar" style="width: 70%; height: 12px"></div>
-            </div>
-            <div class="thumb bar"></div>
-        </div>
-    </Card>
+<div class="story" aria-hidden="true">
+    <div class="text">
+        <div class="bar" style="width: 45%; height: 21px"></div>
+        <div class="bar title"></div>
+        <div class="bar summary"></div>
+    </div>
+    <div class="thumb bar"></div>
 </div>
 
 <style>
-    .row :global(.body) {
-        padding: 10px 12px;
-    }
-    .inner {
+    .story {
         display: flex;
-        gap: 14px;
+        align-items: flex-start;
+        gap: var(--space-40);
+        padding: var(--space-40) 0;
+        border-top: var(--border-hair) solid color-mix(in srgb, var(--ink) 18%, transparent);
     }
     .text {
         flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        min-width: 0;
+        gap: var(--space-14);
     }
     .bar {
         background: var(--wash);
         animation: pulse 1.4s ease-in-out infinite;
     }
+    /* two title lines and three summary lines, as in a typical row */
+    .title {
+        height: 65px;
+    }
+    .summary {
+        height: 84px;
+    }
     .thumb {
         flex: none;
-        width: 64px;
-        height: 64px;
-        border: var(--border-hair) solid var(--line);
+        width: 168px;
+        height: 126px;
     }
-    @media (min-width: 761px) {
+    @media (max-width: 639px) {
+        .story {
+            gap: var(--space-16);
+            padding: var(--space-24) 0;
+        }
+        .title {
+            height: 75px;
+        }
+        .summary {
+            display: none;
+        }
         .thumb {
-            width: 120px;
-            height: 120px;
+            width: 64px;
+            height: 64px;
         }
     }
     @keyframes pulse {
