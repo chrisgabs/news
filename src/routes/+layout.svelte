@@ -17,57 +17,54 @@
 
 <GridBackground>
     <div class="page">
-    <div class="frame">
         <header>
-            <Mark size={24} />
-            <h1 class="title">PH Tech News Digest</h1>
+            <div class="brand">
+                <Mark size={24} title="" aria-hidden="true" />
+                <h1>PH Tech News Digest</h1>
+            </div>
+            <a href="https://github.com/chrisgabs/news" target="_blank" rel="noopener noreferrer">GitHub</a>
         </header>
         {@render children?.()}
-    </div>
     </div>
 </GridBackground>
 
 <style>
-    :global(.page) {
+    .page {
         min-height: 100vh;
-        box-sizing: border-box;
-    }
-    .frame {
-        max-width: 1040px;
-        min-height: 100vh;
-        margin: 0 auto;
-        background: var(--paper);
-        border-left: var(--border-hair) solid var(--ink);
-        border-right: var(--border-hair) solid var(--ink);
     }
     header {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 16px;
+        justify-content: space-between;
+        gap: var(--space-16);
+        box-sizing: border-box;
+        height: 88px;
+        padding: 0 120px;
         border-bottom: var(--border-hair) solid var(--ink);
         background: var(--paper);
     }
-    .title {
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-12);
+    }
+    h1 {
         margin: 0;
-        font: 500 11px var(--font-mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
         color: var(--ink);
     }
-    @media (min-width: 1200px) {
-        :global(.page) {
-            padding: 0 120px;
-        }
-        header {
-            padding: 10px 20px;
-        }
+    a {
+        font: 400 var(--font-size-sm) var(--font-mono);
+        color: var(--muted);
+        text-decoration: none;
     }
-    @media (max-width: 1199px) {
-        .frame {
-            background: transparent;
-            border-left: 0;
-            border-right: 0;
+    a:hover {
+        color: var(--accent);
+    }
+    @media (max-width: 639px) {
+        header {
+            padding: 0 var(--space-20);
         }
     }
 </style>

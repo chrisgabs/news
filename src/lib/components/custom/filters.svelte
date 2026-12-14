@@ -32,7 +32,6 @@
     </div>
     <div class="count">Showing {shown} of {total}</div>
     <button type="button" class="clear" disabled={$ignoredTags.length === 0} onclick={() => ignoredTags.set([])}>Clear all</button>
-    <a class="gh" href="https://github.com/chrisgabs/news" target="_blank" rel="noopener noreferrer">Github</a>
 </div>
 
 <style>
@@ -84,15 +83,5 @@
         color: var(--muted);
         border-color: var(--line);
         cursor: not-allowed;
-    }
-    .gh {
-        margin-top: 16px;
-        font: 400 11px var(--font-mono);
-        color: var(--muted);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-    .gh:hover {
-        color: var(--accent);
     }
 </style>
