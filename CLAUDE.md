@@ -5,6 +5,7 @@ Single repository: SvelteKit app, `/api` routes, TypeScript scraper, Supabase sc
 ## Layout
 
 - `src/routes`: pages and API routes (`api/articles`, `api/articlesCount`, `api/metadata`; params parsed in `api/params.ts`).
+- `src/lib/designs`: Airy and Ledger designs; Ledger is the default (cookie or `?design=` overrides, see `shared/design.ts`).
 - `src/lib/server/db.ts`: the only Postgres client (`postgres`, `prepare: false`). `env.ts` reads `DATABASE_URL`.
 - `src/lib/scraper`, `scripts/scrape.ts`: scraper (`rss-parser`, `cheerio`). Parsing rules were ported from the Python scraper; do not change them casually.
 - `supabase/migrations`: SQL schema.

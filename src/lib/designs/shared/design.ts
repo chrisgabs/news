@@ -1,7 +1,7 @@
 export const designs = ['airy', 'ledger'] as const;
 export type Design = (typeof designs)[number];
 
-export const defaultDesign: Design = 'airy';
+export const defaultDesign: Design = 'ledger';
 export const designKey = 'design';
 
 export function parseDesign(value: unknown): Design | undefined {
