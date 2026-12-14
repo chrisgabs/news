@@ -1,6 +1,8 @@
 <script lang="ts">
     import { Mark } from "bayquen-brand";
     import DesignToggle from "../shared/design-toggle.svelte";
+    import { sources, sourcesNote } from "$lib/sources";
+    import { SectionHeader } from "bayquen-brand";
 
     interface Props {
         children?: import('svelte').Snippet;
@@ -17,6 +19,18 @@
         <DesignToggle />
     </header>
     {@render children?.()}
+    <section class="sources" aria-label="Sources">
+        <SectionHeader label="Sources" id="sources" />
+        <p class="note">{sourcesNote}</p>
+        <ul>
+            {#each sources as source (source.name)}
+                <li>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}<span class="sr-only"> (opens in a new tab)</span></a>
+                    <span class="desc">{source.description}</span>
+                </li>
+            {/each}
+        </ul>
+    </section>
 </div>
 </div>
 
@@ -64,5 +78,49 @@
             border-left: 0;
             border-right: 0;
         }
+    }
+    .sources {
+        padding: 8px 12px 24px;
+        border-top: var(--border-hair) solid var(--ink);
+    }
+    .note {
+        margin: 0 0 8px;
+        font: 400 11px var(--font-mono);
+        color: var(--muted);
+    }
+    .sources ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: var(--border-hair) solid var(--ink);
+        background: var(--surface);
+    }
+    .sources li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        padding: 8px 10px;
+        font: 400 12px var(--font-mono);
+    }
+    .sources li + li {
+        border-top: var(--border-hair) solid var(--ink);
+    }
+    .sources li a {
+        color: var(--ink);
+        text-decoration: underline;
+    }
+    .sources li a:hover {
+        color: var(--accent);
+    }
+    .desc {
+        color: var(--muted);
+    }
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
     }
 </style>
