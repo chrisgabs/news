@@ -131,6 +131,9 @@
     {#if articles !== null}
         <div class="pager">
             <Pagination bind:page={currentPage} {pages} label="Articles pagination" />
+            {#if pages > 1}
+                <span class="position">{String(currentPage).padStart(2, "0")} / {String(pages).padStart(2, "0")}</span>
+            {/if}
         </div>
     {/if}
 </main>
@@ -216,10 +219,50 @@
         font: 400 var(--font-size-sm) var(--font-mono);
         color: var(--muted);
     }
+    /* Brand Pagination cut down to Previous / Next: page numbers are hidden and the arrows relabelled. */
     .pager {
-        display: flex;
-        justify-content: flex-end;
+        position: relative;
         margin-top: var(--space-24);
+    }
+    .pager :global(.bp-pagination) {
+        justify-content: space-between;
+        font-size: var(--font-size-sm);
+        font-weight: 400;
+        letter-spacing: 0;
+    }
+    .pager :global(.bp-pagination > :not(:first-child, :last-child)) {
+        display: none;
+    }
+    .pager :global(.bp-pagination > .c) {
+        height: auto;
+        padding: var(--space-12) var(--space-20);
+        background: var(--paper);
+        font-size: 0;
+    }
+    .pager :global(.bp-pagination > .c::after) {
+        font-size: var(--font-size-sm);
+        content: "Previous";
+    }
+    .pager :global(.bp-pagination > .c:last-child::after) {
+        content: "Next";
+    }
+    .pager :global(.bp-pagination > .c:last-child:not(:disabled)) {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+    }
+    .pager :global(.bp-pagination > .c:last-child:not(:disabled):hover) {
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+    .position {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font: 400 var(--font-size-sm) var(--font-mono);
+        color: var(--muted);
+        white-space: nowrap;
     }
     @media (max-width: 639px) {
         main {
