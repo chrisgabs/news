@@ -6,10 +6,9 @@
         allCategories: string[];
         shown: number;
         total: number;
-        idPrefix?: string;
     }
 
-    let { allCategories, shown, total, idPrefix = "filters" }: Props = $props();
+    let { allCategories, shown, total }: Props = $props();
 
     function setHidden(category: string, hidden: boolean) {
         ignoredTags.update((values) => {
@@ -20,8 +19,8 @@
 </script>
 
 <div class="filters">
-    <div class="title" id="{idPrefix}-title">Hide categories</div>
-    <div class="list" role="group" aria-labelledby="{idPrefix}-title">
+    <div class="title" id="filters-title">Hide categories</div>
+    <div class="list" role="group" aria-labelledby="filters-title">
         {#each allCategories as category (category)}
             <Checkbox
                 label={category}

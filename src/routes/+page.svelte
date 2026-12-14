@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { PageData } from './$types';
-    import { Drawer, Pagination, SectionHeader } from "bayquen-brand";
+    import { Drawer, Pagination } from "bayquen-brand";
     import Article from "$lib/components/custom/article-element.svelte";
     import ArticleSkeleton from "$lib/components/custom/article-skeleton.svelte";
     import Filters from "$lib/components/custom/filters.svelte";
@@ -25,15 +25,24 @@
     const pages = $derived(Math.max(1, Math.ceil(articlesCount / perPage)));
     const shown = $derived(Array.isArray(articles) ? articles.length : 0);
 
+    // The metadata API has no per-category counts, so the usual top four are listed by hand.
+    const usual = ["Artificial Intelligence", "Smartphones", "Gaming", "Telecommunication"];
+    const categories = allCategories.filter((c) => c && c !== "gma_null_category");
+    const chips = [...usual.filter((c) => categories.includes(c)), ...categories.filter((c) => !usual.includes(c))].slice(0, 4);
+    const more = allCategories.filter(Boolean).length - chips.length;
+
+    // A chip shows only its category, i.e. every other category goes into ignoredTags.
+    const active = $derived(chips.find((c) => allCategories.every((other) => (other === c) !== $ignoredTags.includes(other))));
+
     async function getJson(url: string) {
-        const response = await fetch(encodeURI(url), { headers: { "Content-Type": "application/json" } });
+        const response = await fetch(url, { headers: { "Content-Type": "application/json" } });
         if (response.ok) return response.json();
         return undefined;
     }
 
     let lastTags: string | undefined;
     $effect(() => {
-        const tags = ignoredTagsString;
+        const tags = encodeURIComponent(ignoredTagsString);
         if (lastTags !== undefined && tags !== lastTags) {
             untrack(() => (currentPage = 1));
         }
@@ -48,7 +57,7 @@
     let firstLoad = true;
     $effect(() => {
         const offset = (currentPage - 1) * perPage;
-        const tags = ignoredTagsString;
+        const tags = encodeURIComponent(ignoredTagsString);
         let stale = false;
         articles = undefined;
         getJson(`api/articles?offset=${offset}&limit=${perPage}&ignoredTags=${tags}`).then((result) => {
@@ -60,11 +69,8 @@
         return () => (stale = true);
     });
 
-    const monthMap = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const dayMap = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
     function dayLabel(date: Date): string {
-        return `${dayMap[date.getDay()]}, ${monthMap[date.getMonth()]} ${date.getDate()}`;
+        return date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     }
 
     const groups = $derived.by(() => {
@@ -80,135 +86,155 @@
     });
 </script>
 
-<div class="layout">
-    <aside class="rail" aria-label="Filters">
-        <div class="sticky">
-            <Filters {allCategories} {shown} total={articlesCount} idPrefix="rail-filters" />
-        </div>
-    </aside>
-
-    <main>
-        <div class="mobilebar">
-            <button type="button" class="open" aria-haspopup="dialog" aria-expanded={drawerOpen} onclick={() => (drawerOpen = true)}>Filters +</button>
-            <span class="count">Showing {shown} of {articlesCount}</span>
-        </div>
-
-        {#if articles === null}
-            <p class="empty">No articles match the given filters.</p>
-        {:else if articles === undefined}
-            <div class="list" aria-busy="true" aria-label="Loading articles">
-                {#each { length: perPage } as _}
-                    <ArticleSkeleton />
-                {/each}
-            </div>
-        {:else}
-            <div class="list">
-                {#each groups as group, i (group.key)}
-                    <SectionHeader number={i + 1} label={group.label} />
-                    {#each group.items as article (article.url)}
-                        <Article
-                            title={article.title}
-                            publisher={article.publisher}
-                            url={article.url}
-                            publishedDate={article.publishedDate}
-                            summary={article.summary}
-                            image_url={article.image_url}
-                            category={article.category}
-                        />
-                    {/each}
-                {/each}
-            </div>
+<main>
+    <div class="chips" role="group" aria-label="Filter by category">
+        <span class="label" aria-hidden="true">Filter</span>
+        <button type="button" class="chip" aria-pressed={$ignoredTags.length === 0} onclick={() => ignoredTags.set([])}>All</button>
+        {#each chips as category (category)}
+            <button type="button" class="chip" aria-pressed={active === category} onclick={() => ignoredTags.set(allCategories.filter((c) => c !== category))}>{category}</button>
+        {/each}
+        {#if more > 0}
+            <button type="button" class="chip more" aria-haspopup="dialog" aria-expanded={drawerOpen} onclick={() => (drawerOpen = true)}>+ {more} more</button>
         {/if}
+    </div>
 
-        {#if articles !== null}
-            <div class="pager">
-                <Pagination bind:page={currentPage} {pages} label="Articles pagination" />
+    {#if articles === null}
+        <p class="empty">No articles match the given filters.</p>
+    {:else if articles === undefined}
+        <div aria-busy="true" aria-label="Loading articles">
+            <div class="date" aria-hidden="true"><div class="placeholder"></div></div>
+            {#each { length: perPage } as _}
+                <ArticleSkeleton />
+            {/each}
+        </div>
+    {:else}
+        {#each groups as group, i (group.key)}
+            <div class="date">
+                <span class="number">[{String(i + 1).padStart(2, "0")}]</span>
+                <h2>{group.label}</h2>
+                <span class="total">{group.items.length} on this page</span>
             </div>
-        {/if}
-    </main>
-</div>
+            {#each group.items as article (article.url)}
+                <Article
+                    title={article.title}
+                    publisher={article.publisher}
+                    url={article.url}
+                    publishedDate={article.publishedDate}
+                    summary={article.summary}
+                    image_url={article.image_url}
+                    category={article.category}
+                />
+            {/each}
+        {/each}
+    {/if}
+
+    {#if articles !== null}
+        <div class="pager">
+            <Pagination bind:page={currentPage} {pages} label="Articles pagination" />
+        </div>
+    {/if}
+</main>
 
 <Drawer bind:open={drawerOpen} side="left" title="Filters">
-    <div id="filters-drawer">
-        <Filters {allCategories} {shown} total={articlesCount} idPrefix="drawer-filters" />
-    </div>
+    <Filters {allCategories} {shown} total={articlesCount} />
 </Drawer>
 
 <style>
-    .layout {
-        display: block;
-    }
-    .rail {
-        display: none;
-    }
     main {
-        min-width: 0;
-        padding: 8px 12px 24px;
+        box-sizing: border-box;
+        max-width: 808px; /* 760px column plus side padding */
+        margin: 0 auto;
+        padding: var(--space-56) var(--space-24) 96px;
     }
-    .mobilebar {
+    .chips {
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
         align-items: center;
-        padding: 0 0 8px;
-        font: 400 11px var(--font-mono);
+        gap: var(--space-10);
+        margin-bottom: var(--space-64);
+    }
+    .label {
+        margin-right: var(--space-8);
+        font: 400 var(--font-size-xs) var(--font-mono);
         color: var(--muted);
     }
-    .open {
+    .chip {
         appearance: none;
+        flex: none;
         cursor: pointer;
+        padding: var(--space-8) var(--space-14);
         border: var(--border-hair) solid var(--ink);
-        background: var(--surface);
-        padding: 6px 10px;
-        font: 400 11px var(--font-mono);
+        background: var(--paper);
+        font: 400 var(--font-size-xs) var(--font-mono);
         color: var(--ink);
     }
-    .open:hover {
+    .chip:hover {
         color: var(--accent);
         border-color: var(--accent);
     }
-    .list :global(.bp-section) {
-        margin: 8px 0;
-        font-size: 11px;
+    .chip[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
     }
-    .list > :global(.row) {
-        margin-bottom: 6px;
+    .more {
+        border-style: dashed;
+    }
+    .date {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-8) var(--space-16);
+        margin-bottom: var(--space-24);
+    }
+    /* later days get the same air above as a story row */
+    main :global(article + .date) {
+        padding-top: var(--space-24);
+    }
+    .number {
+        font: 400 var(--font-size-sm) var(--font-mono);
+        color: var(--accent);
+    }
+    h2 {
+        margin: 0;
+        font-size: var(--font-size-7xl);
+        font-weight: 700;
+        color: var(--ink);
+    }
+    .total {
+        font: 400 var(--font-size-xs) var(--font-mono);
+        color: var(--muted);
+    }
+    .placeholder {
+        width: 60%;
+        height: 41px;
+        background: var(--wash);
     }
     .empty {
-        margin: 40px 0;
+        margin: var(--space-40) 0;
         text-align: center;
-        font: 400 13px var(--font-mono);
+        font: 400 var(--font-size-sm) var(--font-mono);
         color: var(--muted);
     }
     .pager {
         display: flex;
         justify-content: flex-end;
-        margin-top: 10px;
+        margin-top: var(--space-24);
     }
-    @media (min-width: 761px) {
+    @media (max-width: 639px) {
         main {
-            padding: 14px 18px 24px;
+            padding-left: var(--space-20);
+            padding-right: var(--space-20);
         }
-    }
-    @media (min-width: 900px) {
-        .mobilebar {
-            display: none;
+        /* padding and negative margin keep focus outlines from being clipped */
+        .chips {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: var(--space-4);
+            margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(var(--space-64) - var(--space-4));
         }
-        .layout {
-            display: grid;
-            grid-template-columns: 220px minmax(0, 1fr);
-        }
-        .rail {
-            display: block;
-            box-sizing: border-box;
-            border-right: var(--border-hair) solid var(--ink);
-        }
-        .sticky {
-            position: sticky;
-            top: 0;
-            box-sizing: border-box;
-            padding: 16px;
-            max-height: 100vh;
-            overflow: auto;
+        h2 {
+            font-size: var(--font-size-5xl);
         }
     }
 </style>
