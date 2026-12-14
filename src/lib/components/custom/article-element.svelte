@@ -15,8 +15,8 @@
 
     let imageFailed = $state(false);
 
-    // Feed titles can be paths, e.g. "GMA News Online / SciTech / Science and Research".
-    const source = $derived(publisher.split(" / ")[0]);
+    // Short names: "GMA News Online / SciTech / ..." -> "GMA", "Inquirer Technology" -> "Inquirer".
+    const source = $derived(publisher.split(" / ")[0].replace(/ (News Online|Technology)$/, ""));
 
     function timeAgo(dateString: string): string {
         const minutes = (Date.now() - new Date(dateString).getTime()) / 1000 / 60;

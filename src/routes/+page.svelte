@@ -148,6 +148,7 @@
         max-width: 808px; /* 760px column plus side padding */
         margin: 0 auto;
         padding: var(--space-56) var(--space-24) 96px;
+        color: var(--text);
     }
     .chips {
         display: flex;
